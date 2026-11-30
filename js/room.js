@@ -915,7 +915,7 @@
       dustMat = new THREE.PointsMaterial({
         map: dotTex,
         color: day.dustColor,
-        size: 0.036,
+        size: 0.024,
         transparent: true,
         opacity: day.dustOpacity,
         depthWrite: false,

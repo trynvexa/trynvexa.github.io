@@ -128,8 +128,12 @@ html[lang="ja"] body::before {
   background-image:
     radial-gradient(var(--mg-dot) 1.1px, transparent 1.1px),
     radial-gradient(var(--mg-dot) 0.9px, transparent 0.9px) !important;
-  background-size: 7px 7px, 7px 7px !important;
-  background-position: 0 0, 3.5px 3.5px !important;
+  background-size:
+    7px 7px,
+    7px 7px !important;
+  background-position:
+    0 0,
+    3.5px 3.5px !important;
   -webkit-mask-image: linear-gradient(
     180deg,
     rgba(0, 0, 0, 0.72) 0%,
@@ -450,11 +454,7 @@ html[lang="ja"] .hd .block {
 }
 html[lang="ja"] .hd .block::after {
   border: 2.5px solid var(--mg-ink) !important;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--mg-ink) 0 1.5px,
-    transparent 1.5px 5px
-  );
+  background: repeating-linear-gradient(-45deg, var(--mg-ink) 0 1.5px, transparent 1.5px 5px);
   opacity: 0.34;
   transform: translate(10px, 8px);
   z-index: -1;

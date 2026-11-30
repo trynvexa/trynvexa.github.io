@@ -936,7 +936,7 @@ html[dir="rtl"] .room-pin.flip-x .room-pin-card {
    -------------------------------------------------------------------------- */
 @media (max-width: 700px) {
   .mode-btn .mode-seg {
-    padding: 6px 8px;
+    padding: 5px 8px;
   }
 
   .mode-btn .mode-lbl-classic {
@@ -944,17 +944,28 @@ html[dir="rtl"] .room-pin.flip-x .room-pin-card {
   }
 
   html[data-home-mode="room"] .hd {
-    padding: max(10px, env(safe-area-inset-top, 0px)) 12px 0 !important;
+    padding: max(10px, env(safe-area-inset-top, 0px)) 10px 0 !important;
+    gap: 6px;
+  }
+
+  html[data-home-mode="room"] .hd .top-row {
     gap: 6px;
   }
 
   html[data-home-mode="room"] .hd .hi {
-    padding: 6px 10px;
-    gap: 6px;
+    padding: 5px 9px;
+    gap: 5px;
+    min-width: 0;
   }
 
-  html[data-home-mode="room"] .hd .hi .hi-m {
+  html[data-home-mode="room"] .hd .hi .hi-m,
+  html[data-home-mode="room"] .hd .hi .clk s {
     display: none;
+  }
+
+  html[data-home-mode="room"] .hd .mark-wrap {
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   html[data-home-mode="room"] .hd .mark {
@@ -1016,6 +1027,16 @@ html[dir="rtl"] .room-pin.flip-x .room-pin-card {
 
   .room-pin-sub {
     display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .mode-btn .mode-lbl-room {
+    display: none;
+  }
+
+  .mode-btn .mode-seg {
+    padding: 6px 7px;
   }
 }
 

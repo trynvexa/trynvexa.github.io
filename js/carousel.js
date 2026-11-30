@@ -227,6 +227,7 @@
     var isLand = window.innerHeight <= 480 && window.innerWidth > window.innerHeight;
     var w = cards[0].offsetWidth,
       h = w * 1.4;
+    if (!w) return;
     lastW = w;
     step = isMob ? 17.5 : 23; // Sudut lebih landai & teratur di HP mirip tampilan desktop
     arc = isMob ? w * 0.62 : w * 0.68;
@@ -1955,12 +1956,18 @@
     var from = anim ? getComputedStyle(pg).clipPath : FULL;
     pg.classList.remove("open");
     if (peel) pg.classList.add("p6-out");
-    clipTo(from, rectClip(c), skipClassicFocus ? 420 : 650, "cubic-bezier(.65, 0, .25, 1)", function () {
-      pg.hidden = true;
-      pg.removeAttribute("dir");
-      freeze(false);
-      pg.classList.remove("p6-out");
-    });
+    clipTo(
+      from,
+      rectClip(c),
+      skipClassicFocus ? 420 : 650,
+      "cubic-bezier(.65, 0, .25, 1)",
+      function () {
+        pg.hidden = true;
+        pg.removeAttribute("dir");
+        freeze(false);
+        pg.classList.remove("p6-out");
+      }
+    );
     if (!skipClassicFocus) c.focus({ preventScroll: true });
     cur = -1;
   }

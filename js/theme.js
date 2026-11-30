@@ -27,7 +27,10 @@
     themeBtn.dataset.mode = dark ? "dark" : "light";
     var tc = document.getElementById("themeColor");
     if (tc) {
-      tc.setAttribute("content", isJa ? (dark ? "#0c0c0f" : "#f4efe4") : dark ? "#090a0d" : "#eeebe2");
+      tc.setAttribute(
+        "content",
+        isJa ? (dark ? "#0c0c0f" : "#f4efe4") : dark ? "#090a0d" : "#eeebe2"
+      );
     }
     themeBtn.setAttribute("aria-label", dark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
   }
