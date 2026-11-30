@@ -145,10 +145,12 @@
   var fanAxisVec = null;
   var daySkyMat = null;
   var nightSkyMat = null;
+  var lanternGlowMat = null;
   var dustPoints = null;
   var dustMat = null;
   var dustBasePos = null;
   var steamSprites = [];
+  var overviewYaw = 0;
 
   // Lights
   var sunLight = null;
@@ -428,8 +430,8 @@
           var mat = list[m].material;
           if (!mat || !mat.emissive) continue;
           if (isLit) {
-            mat.emissive.setHex(dark ? 0xff9466 : 0xff7048);
-            mat.emissiveIntensity = dark ? 0.36 : 0.24;
+            mat.emissive.setHex(dark ? 0xffa66b : 0xff9b66);
+            mat.emissiveIntensity = dark ? 0.2 : 0.11;
           } else {
             mat.emissive.setHex(0x000000);
             mat.emissiveIntensity = 0;
@@ -567,45 +569,112 @@
   }
 
   /* ------------------------------------------------------------
-     Procedural Anime Day / Night Sky Textures & Soft Particle Sprites
+     Procedural Anime Day / Night Landscape & Soft Particle Sprites
      ------------------------------------------------------------ */
   function createDaySkyTexture(THREE) {
     var c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 256;
+    c.width = 1024;
+    c.height = 512;
     var ctx = c.getContext("2d");
 
-    var g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, "#4c95e8");
-    g.addColorStop(0.45, "#8cc8f8");
-    g.addColorStop(0.82, "#dff0ff");
-    g.addColorStop(1, "#fff1d6");
+    // Rich Makoto-Shinkai afternoon sky gradient
+    var g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, "#2f78d8");
+    g.addColorStop(0.32, "#5ca5ee");
+    g.addColorStop(0.62, "#a9d8fc");
+    g.addColorStop(0.84, "#e8f4ff");
+    g.addColorStop(1, "#ffebd0");
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillRect(0, 0, 1024, 512);
 
-    // Sun warm bloom
-    var sg = ctx.createRadialGradient(340, 88, 6, 340, 88, 120);
-    sg.addColorStop(0, "rgba(255, 252, 232, 0.96)");
-    sg.addColorStop(0.32, "rgba(255, 240, 198, 0.52)");
-    sg.addColorStop(1, "rgba(255, 240, 198, 0)");
+    // Warm golden afternoon sun flare
+    var sg = ctx.createRadialGradient(690, 165, 10, 690, 165, 240);
+    sg.addColorStop(0, "rgba(255, 253, 236, 0.98)");
+    sg.addColorStop(0.22, "rgba(255, 242, 200, 0.62)");
+    sg.addColorStop(0.55, "rgba(255, 224, 170, 0.18)");
+    sg.addColorStop(1, "rgba(255, 224, 170, 0)");
     ctx.fillStyle = sg;
-    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillRect(0, 0, 1024, 512);
 
-    // Painterly anime cumulus clouds
-    function puff(x, y, rx, ry, a) {
-      ctx.save();
-      ctx.fillStyle = "rgba(255, 252, 248, " + a + ")";
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    // Layered painterly cumulus cloud banks (shadow base + crisp sunlit crown)
+    function cloudCluster(cx, cy, sc) {
+      var bumps = [
+        [-68, 12, 46, 26],
+        [-28, -4, 52, 34],
+        [24, -14, 58, 38],
+        [74, 4, 48, 28],
+        [10, 14, 86, 26],
+      ];
+      ctx.fillStyle = "rgba(182, 208, 238, 0.68)";
+      for (var i = 0; i < bumps.length; i++) {
+        ctx.beginPath();
+        ctx.ellipse(
+          cx + bumps[i][0] * sc,
+          cy + (bumps[i][1] + 9) * sc,
+          bumps[i][2] * sc,
+          bumps[i][3] * sc * 0.85,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+      ctx.fillStyle = "rgba(255, 252, 247, 0.92)";
+      for (var j = 0; j < bumps.length; j++) {
+        ctx.beginPath();
+        ctx.ellipse(
+          cx + bumps[j][0] * sc,
+          cy + bumps[j][1] * sc,
+          bumps[j][2] * sc * 0.94,
+          bumps[j][3] * sc * 0.86,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
     }
-    puff(120, 148, 72, 26, 0.84);
-    puff(165, 134, 52, 28, 0.9);
-    puff(210, 150, 60, 22, 0.78);
-    puff(375, 162, 68, 22, 0.72);
-    puff(418, 152, 48, 24, 0.8);
-    puff(60, 174, 56, 18, 0.6);
+    cloudCluster(250, 238, 1.25);
+    cloudCluster(760, 250, 1.15);
+    cloudCluster(510, 290, 0.95);
+    cloudCluster(110, 295, 0.85);
+
+    // Distant misty blue-violet Japanese mountain range
+    ctx.fillStyle = "rgba(116, 152, 196, 0.62)";
+    ctx.beginPath();
+    ctx.moveTo(0, 512);
+    ctx.lineTo(0, 385);
+    ctx.quadraticCurveTo(150, 320, 310, 365);
+    ctx.quadraticCurveTo(490, 305, 670, 355);
+    ctx.quadraticCurveTo(840, 310, 1024, 360);
+    ctx.lineTo(1024, 512);
+    ctx.closePath();
+    ctx.fill();
+
+    // Mid-distance lush sunlit green hills & treeline silhouette
+    var hg = ctx.createLinearGradient(0, 360, 0, 512);
+    hg.addColorStop(0, "#6c9e82");
+    hg.addColorStop(1, "#446e5a");
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(0, 512);
+    ctx.lineTo(0, 418);
+    ctx.quadraticCurveTo(220, 378, 430, 414);
+    ctx.quadraticCurveTo(680, 372, 1024, 412);
+    ctx.lineTo(1024, 512);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle sunlit foreground garden treetops at lower edge
+    ctx.fillStyle = "#3a6148";
+    for (var t = 0; t < 24; t++) {
+      var tx = t * 46 + ((t * 17) % 24);
+      var ty = 456 + ((t * 13) % 26);
+      var tr = 24 + ((t * 11) % 20);
+      ctx.beginPath();
+      ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     var tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
@@ -615,42 +684,117 @@
 
   function createNightSkyTexture(THREE) {
     var c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 256;
+    c.width = 1024;
+    c.height = 512;
     var ctx = c.getContext("2d");
 
-    var g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, "#070c1c");
-    g.addColorStop(0.5, "#111b3a");
-    g.addColorStop(0.85, "#1e2c57");
-    g.addColorStop(1, "#2a3358");
+    var g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, "#050918");
+    g.addColorStop(0.45, "#0d1633");
+    g.addColorStop(0.78, "#18254f");
+    g.addColorStop(1, "#262f58");
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillRect(0, 0, 1024, 512);
 
-    // Subtle moon glow
-    var mg = ctx.createRadialGradient(340, 74, 4, 340, 74, 88);
-    mg.addColorStop(0, "rgba(240, 246, 255, 0.95)");
-    mg.addColorStop(0.18, "rgba(182, 208, 255, 0.42)");
-    mg.addColorStop(1, "rgba(140, 174, 245, 0)");
+    // Soft moon halo + crisp crescent moon
+    var mg = ctx.createRadialGradient(690, 148, 8, 690, 148, 175);
+    mg.addColorStop(0, "rgba(232, 242, 255, 0.55)");
+    mg.addColorStop(0.32, "rgba(154, 188, 250, 0.22)");
+    mg.addColorStop(1, "rgba(110, 150, 230, 0)");
     ctx.fillStyle = mg;
-    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillRect(0, 0, 1024, 512);
 
-    // Deterministic anime starfield
-    for (var i = 0; i < 95; i++) {
-      var sx = ((i * 73 + 29) % 496) + 8;
-      var sy = ((i * 41 + 17) % 168) + 8;
-      var sr = i % 9 === 0 ? 1.8 : i % 3 === 0 ? 1.2 : 0.8;
-      var sa = i % 5 === 0 ? 0.92 : 0.55;
-      ctx.fillStyle = "rgba(235, 244, 255, " + sa + ")";
+    ctx.fillStyle = "#f4f8ff";
+    ctx.beginPath();
+    ctx.arc(690, 148, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#0e1735";
+    ctx.beginPath();
+    ctx.arc(701, 142, 21, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rich crisp anime starfield
+    for (var i = 0; i < 190; i++) {
+      var sx = ((i * 137 + 41) % 1004) + 10;
+      var sy = ((i * 79 + 23) % 330) + 10;
+      var sr = i % 13 === 0 ? 2.2 : i % 4 === 0 ? 1.4 : 0.9;
+      var sa = i % 5 === 0 ? 0.94 : 0.56;
+      ctx.fillStyle =
+        i % 7 === 0 ? "rgba(255, 236, 200, " + sa + ")" : "rgba(225, 240, 255, " + sa + ")";
       ctx.beginPath();
       ctx.arc(sx, sy, sr, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Night mountain silhouettes
+    ctx.fillStyle = "#101833";
+    ctx.beginPath();
+    ctx.moveTo(0, 512);
+    ctx.lineTo(0, 388);
+    ctx.quadraticCurveTo(150, 322, 310, 368);
+    ctx.quadraticCurveTo(490, 308, 670, 358);
+    ctx.quadraticCurveTo(840, 312, 1024, 362);
+    ctx.lineTo(1024, 512);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#090f22";
+    ctx.beginPath();
+    ctx.moveTo(0, 512);
+    ctx.lineTo(0, 422);
+    ctx.quadraticCurveTo(220, 384, 430, 418);
+    ctx.quadraticCurveTo(680, 378, 1024, 416);
+    ctx.lineTo(1024, 512);
+    ctx.closePath();
+    ctx.fill();
+
+    // Warm distant Japanese town window lights along the foothills
+    for (var l = 0; l < 42; l++) {
+      var lx = ((l * 97 + 19) % 980) + 22;
+      var ly = 428 + ((l * 31) % 38);
+      ctx.fillStyle = l % 3 === 0 ? "rgba(255, 210, 130, 0.85)" : "rgba(255, 178, 104, 0.65)";
+      ctx.fillRect(lx, ly, 3.2, 2.4);
     }
 
     var tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     tex.needsUpdate = true;
     return tex;
+  }
+
+  function createRoomEnvTexture(THREE, rendererRef) {
+    if (!THREE.PMREMGenerator) return null;
+    try {
+      var envScene = new THREE.Scene();
+      var g = new THREE.SphereGeometry(8, 16, 12);
+      var c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 128;
+      var ctx = c.getContext("2d");
+      var grad = ctx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, "#fff2dc");
+      grad.addColorStop(0.45, "#e6d8c3");
+      grad.addColorStop(0.65, "#9c876c");
+      grad.addColorStop(1, "#5c4a39");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 128);
+      // Bright window bounce patch
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(92, 34, 68, 42);
+      var tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      var m = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide });
+      envScene.add(new THREE.Mesh(g, m));
+      var pmrem = new THREE.PMREMGenerator(rendererRef);
+      var rt = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      g.dispose();
+      m.dispose();
+      tex.dispose();
+      return rt.texture;
+    } catch (e) {
+      return null;
+    }
   }
 
   function createSoftDotTexture(THREE) {
@@ -696,6 +840,9 @@
     if (lampLight) {
       lampLight.color.copy(cDayLamp).lerp(cNightLamp, m);
       lampLight.intensity = lerp(day.lampIntensity, night.lampIntensity, m);
+    }
+    if (lanternGlowMat) {
+      lanternGlowMat.opacity = lerp(day.lanternOpacity, night.lanternOpacity, m);
     }
     if (accentMusicLight) {
       accentMusicLight.color.copy(cDayMus).lerp(cNightMus, m);
@@ -788,6 +935,8 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.shadowMap.enabled = !isMob;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMappingExposure = isDarkTheme()
         ? DATA.LIGHTING.night.exposure
         : DATA.LIGHTING.day.exposure;
@@ -823,6 +972,8 @@
       );
 
       scene = new THREE.Scene();
+      var envTex = createRoomEnvTexture(THREE, renderer);
+      if (envTex) scene.environment = envTex;
 
       var aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camFov = targetFov = isMob ? DATA.CAMERA.fovMobile : DATA.CAMERA.fovDesktop;
@@ -833,6 +984,7 @@
       camPos = new THREE.Vector3(ov.pos[0], ov.pos[1], ov.pos[2]);
       clampCamPosition(camPos);
       var ovYP = yawPitchFromLook(ov.pos, ov.lookAt);
+      overviewYaw = ovYP.yaw;
       camYaw = targetYaw = ovYP.yaw;
       camPitch = targetPitch = ovYP.pitch;
       camera.position.copy(camPos);
@@ -873,14 +1025,46 @@
       scene.add(ambientLight);
 
       sunLight = new THREE.DirectionalLight(day.sunColor, day.sunIntensity);
-      sunLight.position.set(1.2, 2.5, 4.4);
-      sunLight.target.position.set(0.2, 0.45, -0.5);
+      sunLight.position.set(1.45, 2.35, 4.3);
+      sunLight.target.position.set(-0.15, 0.35, -0.45);
+      if (!isMob) {
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(1024, 1024);
+        sunLight.shadow.camera.left = -3.2;
+        sunLight.shadow.camera.right = 3.2;
+        sunLight.shadow.camera.top = 2.6;
+        sunLight.shadow.camera.bottom = -2.6;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 10.5;
+        sunLight.shadow.bias = -0.0006;
+        sunLight.shadow.normalBias = 0.02;
+        sunLight.shadow.radius = 3;
+      }
       scene.add(sunLight);
       scene.add(sunLight.target);
 
-      lampLight = new THREE.PointLight(day.lampColor, day.lampIntensity, 9.5, 1.5);
-      lampLight.position.set(0.6, 2.02, 0.0);
+      var lp = DATA.PROPS.ceilingLampPos;
+      lampLight = new THREE.PointLight(day.lampColor, day.lampIntensity, 9.5, 1.45);
+      lampLight.position.set(lp[0], lp[1] - 0.1, lp[2]);
+      if (!isMob) {
+        lampLight.castShadow = true;
+        lampLight.shadow.mapSize.set(512, 512);
+        lampLight.shadow.bias = -0.0012;
+        lampLight.shadow.normalBias = 0.025;
+      }
       scene.add(lampLight);
+
+      // Warm glowing paper-lantern core inside the wooden Japanese ceiling lamp
+      var lanternGeo = new THREE.BoxGeometry(0.24, 0.14, 0.34);
+      lanternGlowMat = new THREE.MeshBasicMaterial({
+        color: 0xffdea8,
+        transparent: true,
+        opacity: isDarkTheme() ? night.lanternOpacity : day.lanternOpacity,
+        depthWrite: false,
+      });
+      var lanternCore = new THREE.Mesh(lanternGeo, lanternGlowMat);
+      lanternCore.position.set(lp[0], lp[1] + 0.03, lp[2]);
+      scene.add(lanternCore);
 
       accentMusicLight = new THREE.PointLight(
         day.accentMusicColor,
@@ -900,14 +1084,14 @@
       accentTableLight.position.set(0.55, 0.72, -0.18);
       scene.add(accentTableLight);
 
-      // Exterior Anime Sky Backdrop visible through Glass-windows (south wall Z = +2.00)
-      var skyGeo = new THREE.PlaneGeometry(8.5, 4.6);
+      // Exterior Anime Landscape Backdrop visible through Glass-windows (south wall Z = +2.00)
+      var skyGeo = new THREE.PlaneGeometry(10.5, 5.4);
       daySkyMat = new THREE.MeshBasicMaterial({
         map: createDaySkyTexture(THREE),
         depthWrite: false,
       });
       var daySkyMesh = new THREE.Mesh(skyGeo, daySkyMat);
-      daySkyMesh.position.set(1.2, 1.25, 2.68);
+      daySkyMesh.position.set(1.1, 1.2, 2.86);
       daySkyMesh.rotation.y = Math.PI;
       scene.add(daySkyMesh);
 
@@ -918,7 +1102,7 @@
         depthWrite: false,
       });
       var nightSkyMesh = new THREE.Mesh(skyGeo, nightSkyMat);
-      nightSkyMesh.position.set(1.2, 1.25, 2.64);
+      nightSkyMesh.position.set(1.1, 1.2, 2.82);
       nightSkyMesh.rotation.y = Math.PI;
       scene.add(nightSkyMesh);
 
@@ -988,13 +1172,34 @@
           interactiveMeshes = [];
 
           var fanMesh = null;
+          var fanHubMesh = null;
+          var fanFrontMesh = null;
+          var fanBackMesh = null;
+          var hideMats = DATA.PROPS.hideMatNames || [];
 
           model.traverse(function (obj) {
             if (!obj.isMesh) return;
             var matName = (obj.material && obj.material.name) || "";
-            var secIdx = DATA.matchSectionIndex(obj.name, matName);
 
-            // Upgrade Glass-windows so Day/Night sky shines cleanly through
+            // Hide stray off-stage props floating outside the tatami floor cutaway
+            if (hideMats.indexOf(matName) !== -1) {
+              obj.visible = false;
+              return;
+            }
+
+            var secIdx = DATA.matchSectionIndex(obj.name, matName);
+            var isRoomShell = matName === "Room" || matName === "Glass-windows";
+
+            if (!isMob) {
+              obj.receiveShadow = matName !== "Glass-windows";
+              obj.castShadow = !isRoomShell;
+            }
+
+            if (obj.material && typeof obj.material.envMapIntensity === "number") {
+              obj.material.envMapIntensity = 0.42;
+            }
+
+            // Upgrade Glass-windows so Day/Night landscape shines cleanly through
             if (matName === DATA.PROPS.glassMatName) {
               var gMat = obj.material.clone();
               gMat.transparent = true;
@@ -1004,6 +1209,7 @@
                 : DATA.LIGHTING.day.glassOpacity;
               gMat.roughness = 0.08;
               gMat.metalness = 0.08;
+              gMat.envMapIntensity = 0.85;
               gMat.side = THREE.DoubleSide;
               obj.material = gMat;
               glassMaterial = gMat;
@@ -1012,6 +1218,7 @@
             if (secIdx >= 0 && secIdx < 10) {
               if (matName !== DATA.PROPS.glassMatName && obj.material && obj.material.clone) {
                 obj.material = obj.material.clone();
+                obj.material.envMapIntensity = 0.45;
               }
               obj.userData.roomSectionIdx = secIdx;
               interactiveMeshes.push(obj);
@@ -1020,19 +1227,35 @@
 
             if (DATA.PROPS.fanRotorPattern && DATA.PROPS.fanRotorPattern.test(obj.name)) {
               fanMesh = obj;
+            } else if (DATA.PROPS.fanHubPattern && DATA.PROPS.fanHubPattern.test(obj.name)) {
+              fanHubMesh = obj;
+            } else if (DATA.PROPS.fanFrontPattern && DATA.PROPS.fanFrontPattern.test(obj.name)) {
+              fanFrontMesh = obj;
+            } else if (DATA.PROPS.fanBackPattern && DATA.PROPS.fanBackPattern.test(obj.name)) {
+              fanBackMesh = obj;
             }
           });
 
-          // Re-pivot fan blades to exact world bounding-box center so rotation spins smoothly in-place
+          // Pivot fan blades on exact motor hub (Cylinder007_Fan_0) so blades never clip the wire cage
           if (fanMesh) {
-            var fanBox = new THREE.Box3().setFromObject(fanMesh);
-            var fanCenter = fanBox.getCenter(new THREE.Vector3());
+            var hubSource = fanHubMesh || fanMesh;
+            var hubCenter = new THREE.Box3()
+              .setFromObject(hubSource)
+              .getCenter(new THREE.Vector3());
             fanPivot = new THREE.Group();
-            fanPivot.position.copy(fanCenter);
+            fanPivot.position.copy(hubCenter);
             scene.add(fanPivot);
             fanPivot.attach(fanMesh);
-            var fa = DATA.PROPS.fanAxis;
-            fanAxisVec = new THREE.Vector3(fa[0], fa[1], fa[2]).normalize();
+            if (fanFrontMesh && fanBackMesh) {
+              var fCtr = new THREE.Box3()
+                .setFromObject(fanFrontMesh)
+                .getCenter(new THREE.Vector3());
+              var bCtr = new THREE.Box3().setFromObject(fanBackMesh).getCenter(new THREE.Vector3());
+              fanAxisVec = fCtr.sub(bCtr).normalize();
+            } else {
+              var fa = DATA.PROPS.fanAxis;
+              fanAxisVec = new THREE.Vector3(fa[0], fa[1], fa[2]).normalize();
+            }
           }
 
           applyLightingMix(themeMix);
@@ -1125,7 +1348,9 @@
       }
 
       var sens = ev.pointerType === "touch" ? 0.0044 : 0.0032;
-      targetYaw += dx * sens;
+      var minYaw = overviewYaw + ((DATA.CAMERA.yawMinOffset || -52) * Math.PI) / 180;
+      var maxYaw = overviewYaw + ((DATA.CAMERA.yawMaxOffset || 52) * Math.PI) / 180;
+      targetYaw = clamp(targetYaw + dx * sens, minYaw, maxYaw);
       var minP = (DATA.CAMERA.pitchMin * Math.PI) / 180;
       var maxP = (DATA.CAMERA.pitchMax * Math.PI) / 180;
       targetPitch = clamp(targetPitch + dy * sens, minP, maxP);
