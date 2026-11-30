@@ -373,7 +373,13 @@ window.__introLayout = function (sc, portrait, vw, vh) {
       introEl.classList.add("out");
 
       // Multi-stage choreographed morph from Fullscreen Intro -> Red Banner Block
-      if (br && introEl.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (
+        br &&
+        br.width > 0 &&
+        br.height > 0 &&
+        introEl.animate &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
         introEl.classList.add("waapi-morph");
         var sc = document.getElementById("headSvg");
         if (sc && sc.animate) {

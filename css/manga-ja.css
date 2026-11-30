@@ -17,8 +17,16 @@ html:not([lang="ja"]) .mg-sfx {
   display: none !important;
 }
 
-/* Never poke over the Intro overlay or open detail modals */
+/* Never poke over the Intro overlay, open detail modals, or 3D Room Home mode */
 html.intro-on .mg-frame,
+html[data-home-mode="room"] .mg-frame,
+html[data-home-mode="room"] .mg-hanko-txt,
+html[data-home-mode="room"] .mg-speedlines,
+html[data-home-mode="room"] .mg-page-num,
+html[data-home-mode="room"] .mg-ch,
+html[data-home-mode="room"] .mg-ch-mk,
+html[data-home-mode="room"] .mg-sfx,
+html[lang="ja"][data-home-mode="room"] body::before,
 body.covered .mg-frame,
 body.covered .mg-speedlines,
 body.covered .mg-page-num,

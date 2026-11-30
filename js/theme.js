@@ -47,7 +47,10 @@
       var next = isDark() ? "light" : "dark";
       var reduce =
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reduce && typeof document.startViewTransition === "function") {
+      var isRoomActive =
+        document.documentElement.dataset.homeMode === "room" &&
+        !document.body.classList.contains("covered");
+      if (!reduce && !isRoomActive && typeof document.startViewTransition === "function") {
         var r = themeBtn.getBoundingClientRect();
         var x = r.left + r.width * 0.5;
         var y = r.top + r.height * 0.5;

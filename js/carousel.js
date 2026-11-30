@@ -1467,7 +1467,11 @@
 
   // Where the card really is right now (pose after hover/press has settled), with its true radius
   function rectClip(c) {
-    if (irisC) return "circle(22px at 50% 50%)";
+    if (irisC) {
+      var ix = typeof irisC.x === "number" ? Math.round(irisC.x) + "px" : "50%";
+      var iy = typeof irisC.y === "number" ? Math.round(irisC.y) + "px" : "50%";
+      return "circle(22px at " + ix + " " + iy + ")";
+    }
     var t = c.style.transition;
     c.style.transition = "none";
     var r = c.getBoundingClientRect(),
@@ -1831,8 +1835,28 @@
     });
   }
 
+  var lastRoomOrigin = null;
+
+  window.__zkOpenPageFromRoom = function (i, originXY) {
+    if (FX.busy || i < 0 || i >= cards.length) return;
+    lastRoomOrigin =
+      originXY && typeof originXY.x === "number" && typeof originXY.y === "number"
+        ? { x: originXY.x, y: originXY.y }
+        : { x: innerWidth / 2, y: innerHeight / 2 };
+    irisC = lastRoomOrigin;
+    try {
+      window.dispatchEvent(new CustomEvent("zk-room-page-open", { detail: { idx: i } }));
+    } catch (e) {}
+    openCore(i);
+    irisC = null;
+  };
+
   function openPage(i) {
     if (FX.busy) return;
+    if (document.documentElement.dataset.homeMode === "room") {
+      window.__zkOpenPageFromRoom(i);
+      return;
+    }
     if (fxReduce) {
       openCore(i);
       return;
@@ -1862,8 +1886,18 @@
   function closePage() {
     if (cur < 0) return;
     var closedIdx = cur;
+    var inRoom = document.documentElement.dataset.homeMode === "room";
+    if (inRoom) {
+      irisC = lastRoomOrigin || { x: innerWidth / 2, y: innerHeight / 2 };
+      closeCore(true);
+      irisC = null;
+      try {
+        window.dispatchEvent(new CustomEvent("zk-room-page-close", { detail: { idx: closedIdx } }));
+      } catch (e) {}
+      return;
+    }
     if (fxReduce) {
-      closeCore();
+      closeCore(false);
       return;
     }
     var c = cards[cur],
@@ -1872,7 +1906,7 @@
     fxShards(c, true);
     fxHide(c);
     irisC = { x: innerWidth / 2, y: innerHeight / 2 };
-    closeCore();
+    closeCore(false);
     irisC = null;
     setTimeout(function () {
       fxShow();
@@ -1913,21 +1947,21 @@
     if (bkBtn) bkBtn.focus({ preventScroll: true });
   }
 
-  function closeCore() {
+  function closeCore(skipClassicFocus) {
     if (cur < 0) return;
     var c = cards[cur],
-      peel = cur === 6;
+      peel = cur === 6 && !skipClassicFocus;
     document.body.classList.remove("covered");
     var from = anim ? getComputedStyle(pg).clipPath : FULL;
     pg.classList.remove("open");
     if (peel) pg.classList.add("p6-out");
-    clipTo(from, rectClip(c), 650, "cubic-bezier(.65, 0, .25, 1)", function () {
+    clipTo(from, rectClip(c), skipClassicFocus ? 420 : 650, "cubic-bezier(.65, 0, .25, 1)", function () {
       pg.hidden = true;
       pg.removeAttribute("dir");
       freeze(false);
       pg.classList.remove("p6-out");
     });
-    c.focus({ preventScroll: true });
+    if (!skipClassicFocus) c.focus({ preventScroll: true });
     cur = -1;
   }
 
@@ -2466,11 +2500,27 @@
   }
   layout();
 
+  window.addEventListener("zk-home-mode", function (e) {
+    var mode = e && e.detail && e.detail.mode;
+    if (mode === "room") {
+      stop();
+    } else if (mode === "classic") {
+      requestAnimationFrame(function () {
+        layout();
+        if (window.__zkFitHeroTitle) window.__zkFitHeroTitle();
+        if (cur < 0) auto();
+      });
+    }
+  });
+
   // Auto-play trigger linked to intro completion
+  function startAutoIfClassic() {
+    if (document.documentElement.dataset.homeMode !== "room") auto();
+  }
   if (document.documentElement.classList.contains("intro-on")) {
-    document.addEventListener("introdone", auto, { once: true });
+    document.addEventListener("introdone", startAutoIfClassic, { once: true });
   } else {
-    auto();
+    startAutoIfClassic();
   }
 })();
 
@@ -2609,6 +2659,7 @@
     var pg = document.getElementById("pg"),
       stop =
         document.hidden ||
+        document.documentElement.dataset.homeMode === "room" ||
         (coarse && document.documentElement.className.indexOf("intro-on") < 0) ||
         document.documentElement.classList.contains("intro-on") ||
         (pg && pg.classList.contains("open"));
@@ -2617,6 +2668,7 @@
     } catch (e) {}
   }
   document.addEventListener("visibilitychange", sync);
+  window.addEventListener("zk-home-mode", sync);
   document.addEventListener("introdone", function () {
     setTimeout(sync, 600);
   });

@@ -278,6 +278,7 @@
     if (
       document.hidden ||
       root.classList.contains("intro-on") ||
+      root.dataset.homeMode === "room" ||
       document.body.classList.contains("covered") ||
       (pgElB && pgElB.classList.contains("open"))
     ) {
@@ -549,7 +550,11 @@
 
   function tick() {
     var idle = performance.now() - lastAct;
-    if (!document.hidden && !document.body.classList.contains("covered")) {
+    if (
+      !document.hidden &&
+      root.dataset.homeMode !== "room" &&
+      !document.body.classList.contains("covered")
+    ) {
       if (idle > 26000) {
         if (pose !== "sleep") set("sleep");
       } else if (idle > 14000) {
@@ -578,4 +583,14 @@
   if (root.classList.contains("intro-on"))
     document.addEventListener("introdone", go, { once: true });
   else go();
+
+  window.addEventListener("zk-home-mode", function (e) {
+    if (e && e.detail && e.detail.mode === "classic") {
+      geom.valid = false;
+      requestAnimationFrame(function () {
+        refreshGeom();
+        lastAct = performance.now();
+      });
+    }
+  });
 })();
