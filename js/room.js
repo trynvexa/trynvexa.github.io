@@ -93,9 +93,13 @@
 
   var webglSupported = probeWebGL();
 
+  function isFileProtocol() {
+    return location && location.protocol === "file:";
+  }
+
   // Exact Spec Section 6.1 Boot Precedence
   function resolveInitialMode() {
-    if (!webglSupported) return "classic";
+    if (!webglSupported || isFileProtocol()) return "classic";
     var saved = null;
     try {
       saved = localStorage.getItem(STORAGE_KEY);
@@ -211,20 +215,24 @@
   /* ------------------------------------------------------------
      Toast & Progress Helpers
      ------------------------------------------------------------ */
-  function showToast(msg) {
+  function showToast(msg, durMs) {
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       if (toastEl) toastEl.hidden = true;
-    }, 4500);
+    }, durMs || 4500);
   }
 
   function setProgress(pct) {
     var p = Math.round(clamp(pct, 0, 100));
     if (progressBar) progressBar.style.width = p + "%";
     if (progressPct) progressPct.textContent = p + "%";
+  }
+
+  function showLoader() {
+    if (loaderEl) loaderEl.classList.remove("is-done");
   }
 
   function hideLoader() {
@@ -1145,20 +1153,28 @@
     })();
   }
 
-  function degradeToClassicWithToast() {
+  function degradeToClassicWithToast(customMsg) {
     hideLoader();
     setHomeMode("classic", false);
-    showToast(getDict().fallbackToast);
+    showToast(customMsg || getDict().fallbackToast, customMsg ? 6500 : 4500);
   }
 
   function initThreeRoom() {
     if (initStarted) return;
+    if (isFileProtocol()) {
+      degradeToClassicWithToast(getDict().fileProtocolToast);
+      return;
+    }
     initStarted = true;
+    showLoader();
     setProgress(5);
 
-    waitForThreeAndLoader(4500, function (THREE) {
+    waitForThreeAndLoader(9000, function (THREE) {
       if (!THREE) {
         initStarted = false;
+        if (window.console && console.warn) {
+          console.warn("[room] Three.js / GLTFLoader unavailable");
+        }
         if (currentMode === "room") degradeToClassicWithToast();
         return;
       }
@@ -1173,6 +1189,9 @@
         });
       } catch (e) {
         initStarted = false;
+        if (window.console && console.warn) {
+          console.warn("[room] WebGLRenderer init failed", e);
+        }
         if (currentMode === "room") degradeToClassicWithToast();
         return;
       }
@@ -1643,9 +1662,14 @@
             setProgress(45);
           }
         },
-        function () {
+        function (err) {
           initStarted = false;
-          if (currentMode === "room") degradeToClassicWithToast();
+          if (window.console && console.warn) {
+            console.warn("[room] Failed to load GLB:", err);
+          }
+          if (currentMode === "room") {
+            degradeToClassicWithToast(isFileProtocol() ? getDict().fileProtocolToast : null);
+          }
         }
       );
     });
@@ -1969,6 +1993,16 @@
      Mode Switcher API (window.__zkSetHomeMode)
      ------------------------------------------------------------ */
   function setHomeMode(mode, persist) {
+    if (mode === "room" && isFileProtocol()) {
+      currentMode = "classic";
+      root.dataset.homeMode = "classic";
+      if (modeToggleBtn) modeToggleBtn.setAttribute("aria-pressed", "false");
+      showToast(getDict().fileProtocolToast, 6500);
+      try {
+        window.dispatchEvent(new CustomEvent("zk-home-mode", { detail: { mode: "classic" } }));
+      } catch (e) {}
+      return;
+    }
     var next = mode === "room" && webglSupported ? "room" : "classic";
     currentMode = next;
     root.dataset.homeMode = next;
@@ -2057,8 +2091,15 @@
   function bindGlobalEvents() {
     if (modeToggleBtn) {
       modeToggleBtn.hidden = !webglSupported;
-      modeToggleBtn.addEventListener("click", function () {
-        setHomeMode(currentMode === "room" ? "classic" : "room", true);
+      modeToggleBtn.addEventListener("click", function (ev) {
+        var seg = ev.target && ev.target.closest ? ev.target.closest("[data-mode-seg]") : null;
+        var requested = seg ? seg.getAttribute("data-mode-seg") : null;
+        if (requested === "room" || requested === "classic") {
+          if (requested === currentMode) return;
+          setHomeMode(requested, true);
+        } else {
+          setHomeMode(currentMode === "room" ? "classic" : "room", true);
+        }
       });
     }
 

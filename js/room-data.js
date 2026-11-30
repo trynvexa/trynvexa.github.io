@@ -242,6 +242,8 @@
       loading: "Menyiapkan kamar 3D…",
       skipClassic: "Buka Mode Klasik",
       fallbackToast: "Kamar 3D tidak tersedia — dialihkan ke mode Klasik",
+      fileProtocolToast:
+        "Kamar 3D tidak bisa dibuka langsung via file:// — buka lewat server lokal (http://localhost) atau hosting",
       creditBtn: "Kredit 3D",
       creditHeading: "Atribusi Model 3D",
       creditBy: "oleh",
@@ -270,6 +272,8 @@
       loading: "Entering 3D room…",
       skipClassic: "Use Classic Mode",
       fallbackToast: "3D Room unavailable — switched to Classic mode",
+      fileProtocolToast:
+        "3D Room cannot load over file:// — please open via a local server (http://localhost) or hosted URL",
       creditBtn: "3D Credit",
       creditHeading: "3D Model Attribution",
       creditBy: "by",
@@ -298,6 +302,7 @@
       loading: "正在加载3D房间…",
       skipClassic: "切换经典模式",
       fallbackToast: "3D房间不可用，已切换至经典模式",
+      fileProtocolToast: "无法通过 file:// 加载3D房间，请通过本地服务器 (http://localhost) 打开",
       creditBtn: "3D署名",
       creditHeading: "3D模型署名",
       creditBy: "作者",
@@ -326,6 +331,8 @@
       loading: "Cargando sala 3D…",
       skipClassic: "Ir al modo Clásico",
       fallbackToast: "Sala 3D no disponible — modo Clásico activado",
+      fileProtocolToast:
+        "La Sala 3D no puede cargarse desde file:// — ábrelo con un servidor local (http://localhost)",
       creditBtn: "Crédito 3D",
       creditHeading: "Atribución del modelo 3D",
       creditBy: "por",
@@ -354,6 +361,8 @@
       loading: "جارٍ تجهيز الغرفة ثلاثية الأبعاد…",
       skipClassic: "الوضع الكلاسيكي",
       fallbackToast: "الغرفة ثلاثية الأبعاد غير متاحة — تم التبديل للكلاسيكي",
+      fileProtocolToast:
+        "لا يمكن تحميل الغرفة 3D عبر file:// — افتحها عبر خادم محلي (http://localhost)",
       creditBtn: "حقوق 3D",
       creditHeading: "نسب النموذج ثلاثي الأبعاد",
       creditBy: "بواسطة",
@@ -382,6 +391,8 @@
       loading: "Préparation de la pièce 3D…",
       skipClassic: "Mode Classique",
       fallbackToast: "Pièce 3D indisponible — passage en mode Classique",
+      fileProtocolToast:
+        "La Pièce 3D ne peut pas charger via file:// — ouvrez-la via un serveur local (http://localhost)",
       creditBtn: "Crédit 3D",
       creditHeading: "Attribution du modèle 3D",
       creditBy: "par",
@@ -410,6 +421,8 @@
       loading: "3D 룸 준비 중…",
       skipClassic: "클래식 모드로",
       fallbackToast: "3D 룸을 불러올 수 없어 클래식 모드로 전환했습니다",
+      fileProtocolToast:
+        "file:// 에서는 3D 룸을 열 수 없습니다 — 로컬 서버(http://localhost)로 열어주세요",
       creditBtn: "3D 출처",
       creditHeading: "3D 모델 출처",
       creditBy: "제작",
@@ -438,6 +451,8 @@
       loading: "3Dルームを準備中…",
       skipClassic: "クラシックへ",
       fallbackToast: "3Dルームを利用できないためクラシック表示に切り替えました",
+      fileProtocolToast:
+        "file:// では3Dルームを読み込めません — ローカルサーバー (http://localhost) で開いてください",
       creditBtn: "3Dクレジット",
       creditHeading: "3Dモデル表記",
       creditBy: "制作",
