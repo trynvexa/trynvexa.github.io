@@ -124,7 +124,14 @@
       idx: 9,
       key: "Food",
       matMatchers: ["Table"],
-      nameMatchers: ["_Table_", "Teapot.001", "Cylinder.016", "Cylinder.017", "Cylinder.018", "Cylinder.019"],
+      nameMatchers: [
+        "_Table_",
+        "Teapot.001",
+        "Cylinder.016",
+        "Cylinder.017",
+        "Cylinder.018",
+        "Cylinder.019",
+      ],
       anchor: [0.52, 0.36, -0.22],
       camPos: [1.55, 0.92, 0.48],
       lookAt: [0.52, 0.28, -0.22],
@@ -182,7 +189,8 @@
     title: "Anime stylized room free",
     author: "CG Lads",
     authorUrl: "https://sketchfab.com/CGlads",
-    sourceUrl: "https://sketchfab.com/3d-models/anime-stylized-room-free-223df82515de41e684720e2eaa02e93d",
+    sourceUrl:
+      "https://sketchfab.com/3d-models/anime-stylized-room-free-223df82515de41e684720e2eaa02e93d",
     license: "CC-BY-4.0",
     licenseUrl: "http://creativecommons.org/licenses/by/4.0/",
   };
