@@ -2520,6 +2520,9 @@
         layout();
         if (window.__zkFitHeroTitle) window.__zkFitHeroTitle();
         if (cur < 0) auto();
+        requestAnimationFrame(function () {
+          if (window.__zkBuddyRefreshGeom) window.__zkBuddyRefreshGeom();
+        });
       });
     }
   });
@@ -2602,6 +2605,7 @@
     if (!t) return;
     if (!mq.matches) {
       t.style.removeProperty("font-size");
+      if (window.__zkBuddyRefreshGeom) window.__zkBuddyRefreshGeom();
       return;
     }
     t.style.setProperty("font-size", "100px", "important");
@@ -2611,6 +2615,7 @@
     });
     var size = Math.max(26, Math.min(((t.clientWidth * 0.97) / w) * 100, 64));
     t.style.setProperty("font-size", size.toFixed(1) + "px", "important");
+    if (window.__zkBuddyRefreshGeom) window.__zkBuddyRefreshGeom();
   }
   function queue() {
     if (!raf) raf = requestAnimationFrame(fit);

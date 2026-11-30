@@ -123,6 +123,7 @@
   var hoveredIdx = -1;
   var selectedHotspotIdx = -1;
   var lastOpenedIdx = -1;
+  var lastOpenWasKeyboard = false;
   var hintDismissed = false;
   var toastTimer = null;
   var closeTimer = null;
@@ -140,12 +141,17 @@
   var raycaster = null;
   var interactiveMeshes = [];
   var sectionMeshes = [];
+  var envControlledMats = [];
   var glassMaterial = null;
   var fanPivot = null;
   var fanAxisVec = null;
   var daySkyMat = null;
   var nightSkyMat = null;
   var lanternGlowMat = null;
+  var lanternHaloMat = null;
+  var sunbeamMats = [];
+  var sunPatchMat = null;
+  var contactShadowMeshes = [];
   var dustPoints = null;
   var dustMat = null;
   var dustBasePos = null;
@@ -157,6 +163,7 @@
   var hemiLight = null;
   var ambientLight = null;
   var lampLight = null;
+  var moonBounceLight = null;
   var accentMusicLight = null;
   var accentTableLight = null;
 
@@ -197,7 +204,8 @@
   // Reusable colors for zero-GC light lerp
   var cDayBg, cNightBg, cTmpBg;
   var cDaySun, cNightSun, cDayHemiSky, cNightHemiSky, cDayHemiGnd, cNightHemiGnd;
-  var cDayAmb, cNightAmb, cDayLamp, cNightLamp, cDayMus, cNightMus, cDayTbl, cNightTbl;
+  var cDayAmb, cNightAmb, cDayLamp, cNightLamp, cDayMoon, cNightMoon;
+  var cDayMus, cNightMus, cDayTbl, cNightTbl;
   var cDayGlass, cNightGlass, cDayDust, cNightDust;
 
   /* ------------------------------------------------------------
@@ -323,14 +331,20 @@
             if (isFinePointer() && hoveredIdx === idx) setHovered(-1);
           });
           btn.addEventListener("focus", function () {
-            setHovered(idx);
+            var isKeyFocus = true;
+            try {
+              isKeyFocus = btn.matches(":focus-visible");
+            } catch (e) {}
+            if (isKeyFocus) setHovered(idx);
           });
           btn.addEventListener("blur", function () {
             if (hoveredIdx === idx) setHovered(-1);
           });
-          btn.addEventListener("click", function () {
+          btn.addEventListener("click", function (ev) {
             dismissHint();
             clearSelection();
+            setHovered(-1);
+            lastOpenWasKeyboard = ev.detail === 0;
             focusAndOpenSection(idx);
           });
 
@@ -348,9 +362,13 @@
           pin.type = "button";
           pin.className = "room-pin";
           pin.dataset.idx = String(idx);
+          var numStr = idx < 9 ? "0" + (idx + 1) : String(idx + 1);
           pin.innerHTML =
             '<span class="room-pin-beacon" aria-hidden="true"></span>' +
             '<span class="room-pin-card">' +
+            '<span class="room-pin-idx" aria-hidden="true">' +
+            numStr +
+            "</span>" +
             '<span class="room-pin-text">' +
             '<span class="room-pin-title"></span>' +
             '<span class="room-pin-sub"></span>' +
@@ -387,8 +405,10 @@
             var isRecentTouch =
               lastPinPtrType === "touch" && performance.now() - lastPinPtrTime < 500;
             if (isRecentTouch) {
+              lastOpenWasKeyboard = false;
               handleTouchSectionTap(idx, lastPinPtrTarget || ev.target);
             } else {
+              lastOpenWasKeyboard = ev.detail === 0;
               focusAndOpenSection(idx);
             }
           });
@@ -521,9 +541,16 @@
     };
   }
 
+  function getOverviewPreset() {
+    return window.innerWidth <= 700 && DATA.CAMERA.overviewMobile
+      ? DATA.CAMERA.overviewMobile
+      : DATA.CAMERA.overview;
+  }
+
   function resetCameraOverview(durMs) {
     clearSelection();
-    var ov = DATA.CAMERA.overview;
+    var ov = getOverviewPreset();
+    overviewYaw = yawPitchFromLook(ov.pos, ov.lookAt).yaw;
     targetFov = window.innerWidth <= 700 ? DATA.CAMERA.fovMobile : DATA.CAMERA.fovDesktop;
     startCameraGlide(ov.pos, ov.lookAt, typeof durMs === "number" ? durMs : 520, null);
   }
@@ -569,7 +596,7 @@
   }
 
   /* ------------------------------------------------------------
-     Procedural Anime Day / Night Landscape & Soft Particle Sprites
+     Procedural Anime Day / Night Landscape & Atmosphere Textures
      ------------------------------------------------------------ */
   function createDaySkyTexture(THREE) {
     var c = document.createElement("canvas");
@@ -579,101 +606,170 @@
 
     // Rich Makoto-Shinkai afternoon sky gradient
     var g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, "#2f78d8");
-    g.addColorStop(0.32, "#5ca5ee");
-    g.addColorStop(0.62, "#a9d8fc");
-    g.addColorStop(0.84, "#e8f4ff");
+    g.addColorStop(0, "#246bce");
+    g.addColorStop(0.28, "#4c9ae8");
+    g.addColorStop(0.58, "#9fd3fb");
+    g.addColorStop(0.8, "#e3f2ff");
     g.addColorStop(1, "#ffebd0");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 1024, 512);
 
-    // Warm golden afternoon sun flare
-    var sg = ctx.createRadialGradient(690, 165, 10, 690, 165, 240);
-    sg.addColorStop(0, "rgba(255, 253, 236, 0.98)");
-    sg.addColorStop(0.22, "rgba(255, 242, 200, 0.62)");
-    sg.addColorStop(0.55, "rgba(255, 224, 170, 0.18)");
+    // Warm golden afternoon sun bloom + diagonal atmospheric light wash
+    var sg = ctx.createRadialGradient(710, 148, 8, 710, 148, 280);
+    sg.addColorStop(0, "rgba(255, 254, 240, 0.98)");
+    sg.addColorStop(0.18, "rgba(255, 244, 206, 0.68)");
+    sg.addColorStop(0.48, "rgba(255, 228, 178, 0.22)");
     sg.addColorStop(1, "rgba(255, 224, 170, 0)");
     ctx.fillStyle = sg;
     ctx.fillRect(0, 0, 1024, 512);
 
-    // Layered painterly cumulus cloud banks (shadow base + crisp sunlit crown)
-    function cloudCluster(cx, cy, sc) {
-      var bumps = [
-        [-68, 12, 46, 26],
-        [-28, -4, 52, 34],
-        [24, -14, 58, 38],
-        [74, 4, 48, 28],
-        [10, 14, 86, 26],
+    // Painterly feathered billowing cumulus clouds (radial softness, zero hard oval seams)
+    function drawCloudPuff(x, y, rx, ry, innerCol, outerCol) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, ry / rx);
+      var cg = ctx.createRadialGradient(0, -rx * 0.14, rx * 0.08, 0, 0, rx);
+      cg.addColorStop(0, innerCol);
+      cg.addColorStop(0.58, innerCol);
+      cg.addColorStop(1, outerCol);
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function cloudBank(cx, cy, sc) {
+      var puffs = [
+        [-84, 16, 56, 32],
+        [-42, -6, 66, 44],
+        [14, -22, 74, 50],
+        [70, -4, 62, 40],
+        [108, 16, 48, 28],
+        [12, 22, 118, 34],
       ];
-      ctx.fillStyle = "rgba(182, 208, 238, 0.68)";
-      for (var i = 0; i < bumps.length; i++) {
-        ctx.beginPath();
-        ctx.ellipse(
-          cx + bumps[i][0] * sc,
-          cy + (bumps[i][1] + 9) * sc,
-          bumps[i][2] * sc,
-          bumps[i][3] * sc * 0.85,
-          0,
-          0,
-          Math.PI * 2
+      // Soft cool-blue underbelly shadow
+      for (var i = 0; i < puffs.length; i++) {
+        drawCloudPuff(
+          cx + puffs[i][0] * sc,
+          cy + (puffs[i][1] + 13) * sc,
+          puffs[i][2] * sc,
+          puffs[i][3] * sc,
+          "rgba(155, 191, 232, 0.52)",
+          "rgba(155, 191, 232, 0)"
         );
-        ctx.fill();
       }
-      ctx.fillStyle = "rgba(255, 252, 247, 0.92)";
-      for (var j = 0; j < bumps.length; j++) {
-        ctx.beginPath();
-        ctx.ellipse(
-          cx + bumps[j][0] * sc,
-          cy + bumps[j][1] * sc,
-          bumps[j][2] * sc * 0.94,
-          bumps[j][3] * sc * 0.86,
-          0,
-          0,
-          Math.PI * 2
+      // Crisp sunlit cream-white crown
+      for (var j = 0; j < puffs.length; j++) {
+        drawCloudPuff(
+          cx + puffs[j][0] * sc,
+          cy + puffs[j][1] * sc,
+          puffs[j][2] * sc * 0.96,
+          puffs[j][3] * sc * 0.92,
+          "rgba(255, 253, 248, 0.88)",
+          "rgba(255, 252, 245, 0)"
         );
-        ctx.fill();
       }
     }
-    cloudCluster(250, 238, 1.25);
-    cloudCluster(760, 250, 1.15);
-    cloudCluster(510, 290, 0.95);
-    cloudCluster(110, 295, 0.85);
 
-    // Distant misty blue-violet Japanese mountain range
-    ctx.fillStyle = "rgba(116, 152, 196, 0.62)";
+    cloudBank(250, 212, 1.3);
+    cloudBank(780, 235, 1.15);
+    cloudBank(525, 282, 0.98);
+    cloudBank(96, 280, 0.88);
+
+    // Distant majestic snow-capped Mt. Fuji silhouette
+    ctx.save();
+    var fujiG = ctx.createLinearGradient(0, 245, 0, 415);
+    fujiG.addColorStop(0, "rgba(138, 168, 212, 0.85)");
+    fujiG.addColorStop(0.55, "rgba(128, 162, 208, 0.72)");
+    fujiG.addColorStop(1, "rgba(176, 204, 232, 0.45)");
+    ctx.fillStyle = fujiG;
+    ctx.beginPath();
+    ctx.moveTo(290, 420);
+    ctx.quadraticCurveTo(435, 348, 494, 260);
+    ctx.lineTo(540, 260);
+    ctx.quadraticCurveTo(598, 348, 748, 420);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sunlit snow cap on Fuji
+    ctx.fillStyle = "rgba(255, 252, 248, 0.88)";
+    ctx.beginPath();
+    ctx.moveTo(494, 260);
+    ctx.lineTo(540, 260);
+    ctx.lineTo(568, 298);
+    ctx.lineTo(546, 290);
+    ctx.lineTo(532, 304);
+    ctx.lineTo(516, 288);
+    ctx.lineTo(498, 302);
+    ctx.lineTo(484, 291);
+    ctx.lineTo(466, 298);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Misty blue-lavender distant ridge
+    var rg = ctx.createLinearGradient(0, 325, 0, 460);
+    rg.addColorStop(0, "rgba(104, 142, 188, 0.68)");
+    rg.addColorStop(1, "rgba(136, 174, 206, 0.88)");
+    ctx.fillStyle = rg;
     ctx.beginPath();
     ctx.moveTo(0, 512);
-    ctx.lineTo(0, 385);
-    ctx.quadraticCurveTo(150, 320, 310, 365);
-    ctx.quadraticCurveTo(490, 305, 670, 355);
-    ctx.quadraticCurveTo(840, 310, 1024, 360);
+    ctx.lineTo(0, 378);
+    ctx.quadraticCurveTo(170, 330, 345, 376);
+    ctx.quadraticCurveTo(545, 342, 740, 366);
+    ctx.quadraticCurveTo(890, 326, 1024, 366);
     ctx.lineTo(1024, 512);
     ctx.closePath();
     ctx.fill();
 
-    // Mid-distance lush sunlit green hills & treeline silhouette
-    var hg = ctx.createLinearGradient(0, 360, 0, 512);
-    hg.addColorStop(0, "#6c9e82");
-    hg.addColorStop(1, "#446e5a");
+    // Mid-distance lush sunlit green hills
+    var hg = ctx.createLinearGradient(0, 370, 0, 512);
+    hg.addColorStop(0, "#689a7e");
+    hg.addColorStop(0.55, "#4b7b62");
+    hg.addColorStop(1, "#335745");
     ctx.fillStyle = hg;
     ctx.beginPath();
     ctx.moveTo(0, 512);
     ctx.lineTo(0, 418);
-    ctx.quadraticCurveTo(220, 378, 430, 414);
-    ctx.quadraticCurveTo(680, 372, 1024, 412);
+    ctx.quadraticCurveTo(230, 382, 460, 414);
+    ctx.quadraticCurveTo(710, 376, 1024, 410);
     ctx.lineTo(1024, 512);
     ctx.closePath();
     ctx.fill();
 
-    // Subtle sunlit foreground garden treetops at lower edge
-    ctx.fillStyle = "#3a6148";
-    for (var t = 0; t < 24; t++) {
-      var tx = t * 46 + ((t * 17) % 24);
-      var ty = 456 + ((t * 13) % 26);
-      var tr = 24 + ((t * 11) % 20);
-      ctx.beginPath();
-      ctx.arc(tx, ty, tr, 0, Math.PI * 2);
-      ctx.fill();
+    // Soft feathered foreground garden foliage & warm sunlit leaves
+    for (var t = 0; t < 26; t++) {
+      var tx = t * 42 + ((t * 17) % 24);
+      var ty = 458 + ((t * 13) % 28);
+      var tr = 28 + ((t * 11) % 22);
+      drawCloudPuff(tx, ty, tr, tr * 0.85, "rgba(44, 80, 58, 0.92)", "rgba(44, 80, 58, 0)");
+    }
+
+    // Delicate sakura blossom branch peeking into upper-left exterior corner
+    ctx.strokeStyle = "rgba(86, 54, 48, 0.65)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(160, 0);
+    ctx.quadraticCurveTo(220, 72, 315, 112);
+    ctx.stroke();
+    var blossoms = [
+      [212, 54, 24],
+      [246, 76, 28],
+      [278, 92, 24],
+      [310, 106, 22],
+      [288, 68, 18],
+      [226, 92, 19],
+    ];
+    for (var b = 0; b < blossoms.length; b++) {
+      drawCloudPuff(
+        blossoms[b][0],
+        blossoms[b][1],
+        blossoms[b][2],
+        blossoms[b][2] * 0.8,
+        "rgba(255, 212, 224, 0.84)",
+        "rgba(255, 212, 224, 0)"
+      );
     }
 
     var tex = new THREE.CanvasTexture(c);
@@ -689,73 +785,195 @@
     var ctx = c.getContext("2d");
 
     var g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, "#050918");
-    g.addColorStop(0.45, "#0d1633");
-    g.addColorStop(0.78, "#18254f");
-    g.addColorStop(1, "#262f58");
+    g.addColorStop(0, "#040816");
+    g.addColorStop(0.42, "#0b1430");
+    g.addColorStop(0.75, "#15234d");
+    g.addColorStop(1, "#212b54");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 1024, 512);
 
-    // Soft moon halo + crisp crescent moon
-    var mg = ctx.createRadialGradient(690, 148, 8, 690, 148, 175);
-    mg.addColorStop(0, "rgba(232, 242, 255, 0.55)");
-    mg.addColorStop(0.32, "rgba(154, 188, 250, 0.22)");
-    mg.addColorStop(1, "rgba(110, 150, 230, 0)");
+    // Subtle diagonal Milky Way nebula veil
+    ctx.save();
+    ctx.translate(420, 175);
+    ctx.rotate(-0.34);
+    var mw = ctx.createRadialGradient(0, 0, 12, 0, 0, 320);
+    mw.addColorStop(0, "rgba(130, 168, 240, 0.14)");
+    mw.addColorStop(0.55, "rgba(92, 124, 204, 0.06)");
+    mw.addColorStop(1, "rgba(60, 88, 160, 0)");
+    ctx.scale(1.6, 0.45);
+    ctx.fillStyle = mw;
+    ctx.beginPath();
+    ctx.arc(0, 0, 320, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Soft moon halo + crisp luminous crescent moon framed inside the South window pane
+    var moonX = 468;
+    var moonY = 152;
+    var mg = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 150);
+    mg.addColorStop(0, "rgba(240, 248, 255, 0.56)");
+    mg.addColorStop(0.24, "rgba(154, 192, 255, 0.22)");
+    mg.addColorStop(0.55, "rgba(104, 148, 232, 0.06)");
+    mg.addColorStop(1, "rgba(100, 142, 230, 0)");
     ctx.fillStyle = mg;
     ctx.fillRect(0, 0, 1024, 512);
 
-    ctx.fillStyle = "#f4f8ff";
+    ctx.fillStyle = "#f7fbff";
     ctx.beginPath();
-    ctx.arc(690, 148, 24, 0, Math.PI * 2);
+    ctx.arc(moonX, moonY, 15, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#0e1735";
+    ctx.fillStyle = "#0a132e";
     ctx.beginPath();
-    ctx.arc(701, 142, 21, 0, Math.PI * 2);
+    ctx.arc(moonX + 7, moonY - 4, 13, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rich crisp anime starfield
-    for (var i = 0; i < 190; i++) {
+    // Delicate pinpoint anime starfield with subtle cross-glints on hero stars
+    for (var i = 0; i < 240; i++) {
       var sx = ((i * 137 + 41) % 1004) + 10;
-      var sy = ((i * 79 + 23) % 330) + 10;
-      var sr = i % 13 === 0 ? 2.2 : i % 4 === 0 ? 1.4 : 0.9;
-      var sa = i % 5 === 0 ? 0.94 : 0.56;
+      var sy = ((i * 79 + 23) % 325) + 10;
+      if (Math.hypot(sx - moonX, sy - moonY) < 28) continue;
+      var sr = i % 23 === 0 ? 1.25 : i % 5 === 0 ? 0.85 : 0.55;
+      var sa = i % 5 === 0 ? 0.9 : 0.48;
       ctx.fillStyle =
-        i % 7 === 0 ? "rgba(255, 236, 200, " + sa + ")" : "rgba(225, 240, 255, " + sa + ")";
+        i % 7 === 0 ? "rgba(255, 232, 194, " + sa + ")" : "rgba(222, 238, 255, " + sa + ")";
       ctx.beginPath();
       ctx.arc(sx, sy, sr, 0, Math.PI * 2);
       ctx.fill();
+      if (i % 37 === 0) {
+        ctx.fillStyle = "rgba(232, 244, 255, 0.5)";
+        ctx.fillRect(sx - 3.5, sy - 0.35, 7, 0.7);
+        ctx.fillRect(sx - 0.35, sy - 3.5, 0.7, 7);
+      }
     }
 
-    // Night mountain silhouettes
-    ctx.fillStyle = "#101833";
+    // Night Mt. Fuji & mountain silhouettes
+    ctx.fillStyle = "#111a39";
+    ctx.beginPath();
+    ctx.moveTo(290, 420);
+    ctx.quadraticCurveTo(435, 348, 494, 260);
+    ctx.lineTo(540, 260);
+    ctx.quadraticCurveTo(598, 348, 748, 420);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#0e1630";
     ctx.beginPath();
     ctx.moveTo(0, 512);
-    ctx.lineTo(0, 388);
-    ctx.quadraticCurveTo(150, 322, 310, 368);
-    ctx.quadraticCurveTo(490, 308, 670, 358);
-    ctx.quadraticCurveTo(840, 312, 1024, 362);
+    ctx.lineTo(0, 384);
+    ctx.quadraticCurveTo(170, 334, 345, 378);
+    ctx.quadraticCurveTo(545, 346, 740, 368);
+    ctx.quadraticCurveTo(890, 330, 1024, 368);
     ctx.lineTo(1024, 512);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#090f22";
+    ctx.fillStyle = "#080e20";
     ctx.beginPath();
     ctx.moveTo(0, 512);
     ctx.lineTo(0, 422);
-    ctx.quadraticCurveTo(220, 384, 430, 418);
-    ctx.quadraticCurveTo(680, 378, 1024, 416);
+    ctx.quadraticCurveTo(230, 386, 460, 418);
+    ctx.quadraticCurveTo(710, 380, 1024, 414);
     ctx.lineTo(1024, 512);
     ctx.closePath();
     ctx.fill();
 
-    // Warm distant Japanese town window lights along the foothills
-    for (var l = 0; l < 42; l++) {
+    // Warm distant Japanese town window lights twinkling along the foothills
+    for (var l = 0; l < 56; l++) {
       var lx = ((l * 97 + 19) % 980) + 22;
-      var ly = 428 + ((l * 31) % 38);
-      ctx.fillStyle = l % 3 === 0 ? "rgba(255, 210, 130, 0.85)" : "rgba(255, 178, 104, 0.65)";
-      ctx.fillRect(lx, ly, 3.2, 2.4);
+      var ly = 398 + ((l * 31) % 44);
+      ctx.fillStyle = l % 3 === 0 ? "rgba(255, 214, 134, 0.88)" : "rgba(255, 174, 98, 0.62)";
+      ctx.fillRect(lx, ly, 2.4, 1.8);
     }
 
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createContactShadowTexture(THREE) {
+    var c = document.createElement("canvas");
+    c.width = c.height = 128;
+    var ctx = c.getContext("2d");
+    var g = ctx.createRadialGradient(64, 64, 10, 64, 64, 62);
+    g.addColorStop(0, "rgba(26, 17, 11, 0.82)");
+    g.addColorStop(0.45, "rgba(28, 19, 12, 0.44)");
+    g.addColorStop(0.78, "rgba(28, 19, 12, 0.12)");
+    g.addColorStop(1, "rgba(28, 19, 12, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createSunbeamTexture(THREE) {
+    var c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    var ctx = c.getContext("2d");
+    // Vertical fade from window top down into tatami
+    var vg = ctx.createLinearGradient(0, 0, 0, 256);
+    vg.addColorStop(0, "rgba(255, 241, 204, 0.0)");
+    vg.addColorStop(0.14, "rgba(255, 238, 194, 0.65)");
+    vg.addColorStop(0.62, "rgba(255, 228, 176, 0.28)");
+    vg.addColorStop(1, "rgba(255, 220, 162, 0.0)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Subtle soft streaks mimicking window panes
+    ctx.globalCompositeOperation = "destination-in";
+    var hg = ctx.createLinearGradient(0, 0, 256, 0);
+    hg.addColorStop(0, "rgba(255,255,255,0)");
+    hg.addColorStop(0.16, "rgba(255,255,255,0.85)");
+    hg.addColorStop(0.46, "rgba(255,255,255,0.55)");
+    hg.addColorStop(0.52, "rgba(255,255,255,0.92)");
+    hg.addColorStop(0.84, "rgba(255,255,255,0.8)");
+    hg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hg;
+    ctx.fillRect(0, 0, 256, 256);
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createSunPatchTexture(THREE) {
+    var c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    var ctx = c.getContext("2d");
+    var rg = ctx.createRadialGradient(128, 128, 14, 128, 128, 120);
+    rg.addColorStop(0, "rgba(255, 236, 186, 0.92)");
+    rg.addColorStop(0.55, "rgba(255, 224, 166, 0.45)");
+    rg.addColorStop(1, "rgba(255, 214, 150, 0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Subtle warm window-mullion shadow cross inside the sunlit floor patch
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.fillRect(120, 0, 14, 256);
+    ctx.fillRect(0, 122, 256, 12);
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createWarmHaloTexture(THREE) {
+    var c = document.createElement("canvas");
+    c.width = c.height = 128;
+    var ctx = c.getContext("2d");
+    var g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+    g.addColorStop(0, "rgba(255, 236, 186, 0.95)");
+    g.addColorStop(0.28, "rgba(255, 194, 108, 0.52)");
+    g.addColorStop(0.62, "rgba(255, 152, 68, 0.16)");
+    g.addColorStop(1, "rgba(255, 130, 48, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
     var tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     tex.needsUpdate = true;
@@ -824,6 +1042,11 @@
     scene.background = cTmpBg;
     renderer.toneMappingExposure = lerp(day.exposure, night.exposure, m);
 
+    var envInt = lerp(day.envIntensity, night.envIntensity, m);
+    for (var em = 0; em < envControlledMats.length; em++) {
+      envControlledMats[em].envMapIntensity = envInt;
+    }
+
     if (sunLight) {
       sunLight.color.copy(cDaySun).lerp(cNightSun, m);
       sunLight.intensity = lerp(day.sunIntensity, night.sunIntensity, m);
@@ -841,8 +1064,31 @@
       lampLight.color.copy(cDayLamp).lerp(cNightLamp, m);
       lampLight.intensity = lerp(day.lampIntensity, night.lampIntensity, m);
     }
+    if (moonBounceLight) {
+      moonBounceLight.color.copy(cDayMoon).lerp(cNightMoon, m);
+      moonBounceLight.intensity = lerp(day.moonBounceIntensity, night.moonBounceIntensity, m);
+    }
     if (lanternGlowMat) {
       lanternGlowMat.opacity = lerp(day.lanternOpacity, night.lanternOpacity, m);
+    }
+    if (lanternHaloMat) {
+      lanternHaloMat.opacity = lerp(day.lanternHaloOpacity, night.lanternHaloOpacity, m);
+    }
+    if (sunbeamMats.length) {
+      var sbOp = lerp(day.sunbeamOpacity, night.sunbeamOpacity, m);
+      for (var sb = 0; sb < sunbeamMats.length; sb++) {
+        sunbeamMats[sb].opacity = sbOp * (sb === 0 ? 1 : 0.72);
+      }
+    }
+    if (sunPatchMat) {
+      sunPatchMat.opacity = lerp(day.sunPatchOpacity, night.sunPatchOpacity, m);
+    }
+    if (contactShadowMeshes.length) {
+      var csBase = lerp(day.contactShadowOpacity, night.contactShadowOpacity, m);
+      for (var cs = 0; cs < contactShadowMeshes.length; cs++) {
+        var mesh = contactShadowMeshes[cs];
+        mesh.material.opacity = csBase * (mesh.userData.strength || 1);
+      }
     }
     if (accentMusicLight) {
       accentMusicLight.color.copy(cDayMus).lerp(cNightMus, m);
@@ -858,6 +1104,7 @@
     if (glassMaterial) {
       glassMaterial.color.copy(cDayGlass).lerp(cNightGlass, m);
       glassMaterial.opacity = lerp(day.glassOpacity, night.glassOpacity, m);
+      glassMaterial.envMapIntensity = lerp(0.85, 0.35, m);
     }
     if (dustMat) {
       dustMat.color.copy(cDayDust).lerp(cNightDust, m);
@@ -931,7 +1178,7 @@
       }
 
       var isMob = window.innerWidth <= 700;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMob ? 1.5 : 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMob ? 1.75 : 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -980,7 +1227,7 @@
       camera = new THREE.PerspectiveCamera(camFov, aspect, 0.08, 45);
       camera.rotation.order = "YXZ";
 
-      var ov = DATA.CAMERA.overview;
+      var ov = getOverviewPreset();
       camPos = new THREE.Vector3(ov.pos[0], ov.pos[1], ov.pos[2]);
       clampCamPosition(camPos);
       var ovYP = yawPitchFromLook(ov.pos, ov.lookAt);
@@ -1008,6 +1255,8 @@
       cNightAmb = new THREE.Color(night.ambientColor);
       cDayLamp = new THREE.Color(day.lampColor);
       cNightLamp = new THREE.Color(night.lampColor);
+      cDayMoon = new THREE.Color(day.moonBounceColor);
+      cNightMoon = new THREE.Color(night.moonBounceColor);
       cDayMus = new THREE.Color(day.accentMusicColor);
       cNightMus = new THREE.Color(night.accentMusicColor);
       cDayTbl = new THREE.Color(day.accentTableColor);
@@ -1025,52 +1274,76 @@
       scene.add(ambientLight);
 
       sunLight = new THREE.DirectionalLight(day.sunColor, day.sunIntensity);
-      sunLight.position.set(1.45, 2.35, 4.3);
-      sunLight.target.position.set(-0.15, 0.35, -0.45);
+      sunLight.position.set(1.55, 2.35, 4.15);
+      sunLight.target.position.set(0.05, 0.3, -0.35);
       if (!isMob) {
         sunLight.castShadow = true;
-        sunLight.shadow.mapSize.set(1024, 1024);
-        sunLight.shadow.camera.left = -3.2;
-        sunLight.shadow.camera.right = 3.2;
-        sunLight.shadow.camera.top = 2.6;
-        sunLight.shadow.camera.bottom = -2.6;
-        sunLight.shadow.camera.near = 0.5;
-        sunLight.shadow.camera.far = 10.5;
-        sunLight.shadow.bias = -0.0006;
-        sunLight.shadow.normalBias = 0.02;
-        sunLight.shadow.radius = 3;
+        sunLight.shadow.mapSize.set(2048, 2048);
+        sunLight.shadow.camera.left = -2.6;
+        sunLight.shadow.camera.right = 2.6;
+        sunLight.shadow.camera.top = 2.2;
+        sunLight.shadow.camera.bottom = -2.2;
+        sunLight.shadow.camera.near = 0.6;
+        sunLight.shadow.camera.far = 9.0;
+        sunLight.shadow.bias = -0.0004;
+        sunLight.shadow.normalBias = 0.015;
+        sunLight.shadow.radius = 2.5;
       }
       scene.add(sunLight);
       scene.add(sunLight.target);
 
       var lp = DATA.PROPS.ceilingLampPos;
-      lampLight = new THREE.PointLight(day.lampColor, day.lampIntensity, 9.5, 1.45);
-      lampLight.position.set(lp[0], lp[1] - 0.1, lp[2]);
+      lampLight = new THREE.PointLight(day.lampColor, day.lampIntensity, 5.2, 2.0);
+      lampLight.position.set(lp[0], lp[1] - 0.18, lp[2]);
       if (!isMob) {
         lampLight.castShadow = true;
         lampLight.shadow.mapSize.set(512, 512);
-        lampLight.shadow.bias = -0.0012;
-        lampLight.shadow.normalBias = 0.025;
+        lampLight.shadow.bias = -0.001;
+        lampLight.shadow.normalBias = 0.02;
       }
       scene.add(lampLight);
 
-      // Warm glowing paper-lantern core inside the wooden Japanese ceiling lamp
-      var lanternGeo = new THREE.BoxGeometry(0.24, 0.14, 0.34);
+      // Cool indigo moonlight bounce entering through the South window at night
+      moonBounceLight = new THREE.PointLight(
+        day.moonBounceColor,
+        day.moonBounceIntensity,
+        3.8,
+        1.8
+      );
+      moonBounceLight.position.set(1.06, 1.22, 1.72);
+      scene.add(moonBounceLight);
+
+      // Warm glowing paper-lantern core inside the visible wooden lattice of Cube.046
+      var lanternGeo = new THREE.BoxGeometry(0.24, 0.22, 0.36);
       lanternGlowMat = new THREE.MeshBasicMaterial({
-        color: 0xffdea8,
+        color: 0xffdfa0,
         transparent: true,
         opacity: isDarkTheme() ? night.lanternOpacity : day.lanternOpacity,
         depthWrite: false,
       });
       var lanternCore = new THREE.Mesh(lanternGeo, lanternGlowMat);
-      lanternCore.position.set(lp[0], lp[1] + 0.03, lp[2]);
+      lanternCore.position.set(lp[0], lp[1], lp[2]);
       scene.add(lanternCore);
+
+      // Soft warm golden bloom halo around ceiling lantern in Night mode
+      lanternHaloMat = new THREE.SpriteMaterial({
+        map: createWarmHaloTexture(THREE),
+        color: 0xffc26e,
+        transparent: true,
+        opacity: isDarkTheme() ? night.lanternHaloOpacity : day.lanternHaloOpacity,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      var lanternHalo = new THREE.Sprite(lanternHaloMat);
+      lanternHalo.position.set(lp[0], lp[1] - 0.04, lp[2]);
+      lanternHalo.scale.set(1.15, 0.85, 1);
+      scene.add(lanternHalo);
 
       accentMusicLight = new THREE.PointLight(
         day.accentMusicColor,
         day.accentMusicIntensity,
-        3.2,
-        1.6
+        2.2,
+        1.9
       );
       accentMusicLight.position.set(-0.78, 1.04, -1.05);
       scene.add(accentMusicLight);
@@ -1078,11 +1351,84 @@
       accentTableLight = new THREE.PointLight(
         day.accentTableColor,
         day.accentTableIntensity,
-        3.2,
-        1.6
+        2.4,
+        1.9
       );
       accentTableLight.position.set(0.55, 0.72, -0.18);
       scene.add(accentTableLight);
+
+      // Grounding soft procedural floor contact shadows (desktop + mobile)
+      contactShadowMeshes = [];
+      var contactTex = createContactShadowTexture(THREE);
+      var contactSpecs = DATA.PROPS.contactShadows || [];
+      for (var csi = 0; csi < contactSpecs.length; csi++) {
+        var spec = contactSpecs[csi];
+        var csGeo = new THREE.PlaneGeometry(spec.size[0], spec.size[1]);
+        var csMat = new THREE.MeshBasicMaterial({
+          map: contactTex,
+          transparent: true,
+          opacity: day.contactShadowOpacity * (spec.strength || 1),
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+        });
+        var csMesh = new THREE.Mesh(csGeo, csMat);
+        csMesh.rotation.x = -Math.PI / 2;
+        csMesh.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+        csMesh.userData.strength = spec.strength || 1;
+        csMesh.renderOrder = 1;
+        scene.add(csMesh);
+        contactShadowMeshes.push(csMesh);
+      }
+
+      // Daytime volumetric afternoon sunbeam shafts streaming from Glass-windows
+      sunbeamMats = [];
+      var beamTex = createSunbeamTexture(THREE);
+      function addSunbeam(startArr, endArr, width, tiltRad) {
+        var sV = new THREE.Vector3(startArr[0], startArr[1], startArr[2]);
+        var eV = new THREE.Vector3(endArr[0], endArr[1], endArr[2]);
+        var len = sV.distanceTo(eV);
+        var mid = sV.clone().add(eV).multiplyScalar(0.5);
+        var up = sV.clone().sub(eV).normalize();
+        var toCam = new THREE.Vector3(ov.pos[0], ov.pos[1], ov.pos[2]).sub(mid).normalize();
+        var right = new THREE.Vector3().crossVectors(up, toCam).normalize();
+        var forward = new THREE.Vector3().crossVectors(right, up).normalize();
+        var mat = new THREE.MeshBasicMaterial({
+          map: beamTex,
+          transparent: true,
+          opacity: day.sunbeamOpacity,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+        });
+        var mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, len), mat);
+        mesh.position.copy(mid);
+        var basis = new THREE.Matrix4().makeBasis(right, up, forward);
+        mesh.quaternion.setFromRotationMatrix(basis);
+        if (tiltRad) mesh.rotateY(tiltRad);
+        mesh.renderOrder = 3;
+        scene.add(mesh);
+        sunbeamMats.push(mat);
+      }
+      addSunbeam([1.02, 1.62, 1.94], [0.46, 0.12, 0.28], 1.18, 0);
+      addSunbeam([1.28, 1.54, 1.94], [0.74, 0.1, 0.36], 0.92, 0.36);
+
+      // Warm sunlit floor bounce patch with subtle window-mullion grid
+      sunPatchMat = new THREE.MeshBasicMaterial({
+        map: createSunPatchTexture(THREE),
+        transparent: true,
+        opacity: day.sunPatchOpacity,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+      });
+      var sunPatchMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.48), sunPatchMat);
+      sunPatchMesh.rotation.x = -Math.PI / 2;
+      sunPatchMesh.rotation.z = 0.24;
+      sunPatchMesh.position.set(0.66, 0.004, 0.82);
+      sunPatchMesh.renderOrder = 2;
+      scene.add(sunPatchMesh);
 
       // Exterior Anime Landscape Backdrop visible through Glass-windows (south wall Z = +2.00)
       var skyGeo = new THREE.PlaneGeometry(10.5, 5.4);
@@ -1170,6 +1516,20 @@
           sectionMeshes = [];
           for (var k = 0; k < 10; k++) sectionMeshes.push([]);
           interactiveMeshes = [];
+          envControlledMats = [];
+
+          var maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
+          function enhanceMatTextures(mat) {
+            if (!mat) return;
+            var slots = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap"];
+            for (var si = 0; si < slots.length; si++) {
+              var tx = mat[slots[si]];
+              if (tx && tx.isTexture) {
+                tx.anisotropy = maxAniso;
+                tx.needsUpdate = true;
+              }
+            }
+          }
 
           var fanMesh = null;
           var fanHubMesh = null;
@@ -1195,10 +1555,6 @@
               obj.castShadow = !isRoomShell;
             }
 
-            if (obj.material && typeof obj.material.envMapIntensity === "number") {
-              obj.material.envMapIntensity = 0.42;
-            }
-
             // Upgrade Glass-windows so Day/Night landscape shines cleanly through
             if (matName === DATA.PROPS.glassMatName) {
               var gMat = obj.material.clone();
@@ -1218,11 +1574,21 @@
             if (secIdx >= 0 && secIdx < 10) {
               if (matName !== DATA.PROPS.glassMatName && obj.material && obj.material.clone) {
                 obj.material = obj.material.clone();
-                obj.material.envMapIntensity = 0.45;
               }
               obj.userData.roomSectionIdx = secIdx;
               interactiveMeshes.push(obj);
               sectionMeshes[secIdx].push(obj);
+            }
+
+            if (obj.material) {
+              enhanceMatTextures(obj.material);
+              if (
+                matName !== DATA.PROPS.glassMatName &&
+                typeof obj.material.envMapIntensity === "number" &&
+                envControlledMats.indexOf(obj.material) === -1
+              ) {
+                envControlledMats.push(obj.material);
+              }
             }
 
             if (DATA.PROPS.fanRotorPattern && DATA.PROPS.fanRotorPattern.test(obj.name)) {
@@ -1371,8 +1737,10 @@
         if (hitIdx >= 0) {
           dismissHint();
           if (ev.pointerType === "touch") {
+            lastOpenWasKeyboard = false;
             handleTouchSectionTap(hitIdx, null);
           } else {
+            lastOpenWasKeyboard = false;
             focusAndOpenSection(hitIdx);
           }
         } else {
@@ -1654,18 +2022,30 @@
     creditBtn.setAttribute("aria-expanded", "false");
   }
 
+  var lastIsMob = window.innerWidth <= 700;
+
   function handleResize() {
     if (!renderer || !camera) return;
     var w = window.innerWidth;
     var h = Math.max(1, window.innerHeight);
     var isMob = w <= 700;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMob ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMob ? 1.75 : 2));
     renderer.setSize(w, h);
     camera.aspect = w / h;
     if (!dragging && !glide) {
       targetFov = camFov = isMob ? DATA.CAMERA.fovMobile : DATA.CAMERA.fovDesktop;
       camera.fov = camFov;
+      if (isMob !== lastIsMob) {
+        var ov = getOverviewPreset();
+        camPos.set(ov.pos[0], ov.pos[1], ov.pos[2]);
+        clampCamPosition(camPos);
+        var ovYP = yawPitchFromLook(ov.pos, ov.lookAt);
+        overviewYaw = ovYP.yaw;
+        camYaw = targetYaw = ovYP.yaw;
+        camPitch = targetPitch = ovYP.pitch;
+      }
     }
+    lastIsMob = isMob;
     camera.updateProjectionMatrix();
     if (currentMode === "room" && sceneReady && !isPaused) {
       syncPinPositions();
@@ -1766,9 +2146,10 @@
           if (currentMode !== "room" || pageOpen) return;
           syncLoop();
           resetCameraOverview(560);
-          if (closedIdx >= 0 && dockBtns[closedIdx]) {
+          if (lastOpenWasKeyboard && closedIdx >= 0 && dockBtns[closedIdx]) {
             dockBtns[closedIdx].focus({ preventScroll: true });
           }
+          lastOpenWasKeyboard = false;
         }, 120);
       }
     });
@@ -1778,8 +2159,9 @@
     document.addEventListener("introdone", function () {
       if (currentMode === "room" && sceneReady && !isReduced()) {
         // Subtle cinematic settle into Hero Overview on intro completion
-        var ov = DATA.CAMERA.overview;
-        camPos.set(ov.pos[0] + 0.35, ov.pos[1] + 0.08, ov.pos[2] + 0.12);
+        var ov = getOverviewPreset();
+        overviewYaw = yawPitchFromLook(ov.pos, ov.lookAt).yaw;
+        camPos.set(ov.pos[0] + 0.32, ov.pos[1] + 0.07, ov.pos[2] + 0.1);
         clampCamPosition(camPos);
         startCameraGlide(ov.pos, ov.lookAt, 700, null);
       }

@@ -586,11 +586,13 @@
 
   window.addEventListener("zk-home-mode", function (e) {
     if (e && e.detail && e.detail.mode === "classic") {
-      geom.valid = false;
+      refreshBuddyGeom();
       requestAnimationFrame(function () {
         refreshGeom();
         lastAct = performance.now();
+        requestAnimationFrame(refreshBuddyGeom);
       });
+      setTimeout(refreshBuddyGeom, 140);
     }
   });
 })();

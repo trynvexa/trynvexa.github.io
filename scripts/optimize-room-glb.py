@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """
 Optimize anime_stylized_room_free.glb -> assets/room/anime-room.glb
-for GitHub Pages (<= 8 MB) and mobile WebGL (<= 96 MiB decoded texture VRAM).
+for GitHub Pages and mobile/desktop WebGL:
+- Removes off-stage floating Chair geometry/nodes outside the tatami floor cutaway
+- Keeps Room & Paints baseColor at crisp 2048px, all other baseColor at 1024px (4:4:4 JPEG)
+- Keeps normals & metallicRoughness at 512px (4:4:4 normals)
+- Folds constant/near-constant maps into scalar material factors
+- Strips unused TEXCOORD_1 / TEXCOORD_2 vertex attributes
+- Sanitizes non-ASCII node/mesh names and prunes empty Blender leaves
+- Patches Glass-windows to alphaMode: BLEND while preserving CC-BY-4.0 attribution
 
-Streams images one at a time directly from disk to keep peak RAM < 80 MiB.
+Streams images one at a time directly from disk to keep peak RAM < 120 MiB.
 """
 
 import collections
@@ -19,7 +26,8 @@ from PIL import Image
 COMP_SIZES = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 TYPE_COUNTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 4, "MAT3": 9, "MAT4": 16}
 
-PRIMARY_BASE_MATERIALS = {"Room", "Paints", "Small-probs", "Closet-1", "Music-player"}
+HERO_BASE_MATERIALS = {"Room", "Paints"}
+DROP_MATERIALS = {"Chair"}
 
 
 def pad4(data: bytearray, pad_byte: bytes = b"\x00") -> None:
@@ -87,7 +95,7 @@ def encode_jpeg(im_rgb: Image.Image, size: int, quality: int, subsampling: int) 
     return buf.getvalue()
 
 
-def prune_empty_nodes(gltf: dict) -> None:
+def prune_nodes_and_meshes(gltf: dict, drop_mesh_indices: set) -> None:
     nodes = gltf.get("nodes", [])
     drop_roots = {"Area.001", "Hops_Cam_Empty"}
     to_drop = set()
@@ -100,6 +108,8 @@ def prune_empty_nodes(gltf: dict) -> None:
     for i, n in enumerate(nodes):
         if n.get("name") in drop_roots:
             mark_subtree(i)
+        if "mesh" in n and n["mesh"] in drop_mesh_indices:
+            to_drop.add(i)
 
     changed = True
     while changed:
@@ -112,19 +122,33 @@ def prune_empty_nodes(gltf: dict) -> None:
                 to_drop.add(i)
                 changed = True
 
-    index_map = {}
+    # Remap surviving meshes
+    old_meshes = gltf.get("meshes", [])
+    mesh_remap = {}
+    new_meshes = []
+    for mi, m in enumerate(old_meshes):
+        if mi in drop_mesh_indices:
+            continue
+        mesh_remap[mi] = len(new_meshes)
+        new_meshes.append(m)
+    gltf["meshes"] = new_meshes
+
+    # Remap surviving nodes
+    node_remap = {}
     new_nodes = []
     for i, n in enumerate(nodes):
         if i in to_drop:
             continue
-        index_map[i] = len(new_nodes)
+        node_remap[i] = len(new_nodes)
         new_nodes.append(n)
 
     for n in new_nodes:
         if "name" in n:
             n["name"] = sanitize_name(n["name"])
+        if "mesh" in n:
+            n["mesh"] = mesh_remap[n["mesh"]]
         if "children" in n:
-            rem = [index_map[c] for c in n["children"] if c not in to_drop]
+            rem = [node_remap[c] for c in n["children"] if c not in to_drop]
             if rem:
                 n["children"] = rem
             else:
@@ -132,23 +156,80 @@ def prune_empty_nodes(gltf: dict) -> None:
 
     for sc in gltf.get("scenes", []):
         if "nodes" in sc:
-            sc["nodes"] = [index_map[r] for r in sc["nodes"] if r not in to_drop]
+            sc["nodes"] = [node_remap[r] for r in sc["nodes"] if r not in to_drop]
 
     gltf["nodes"] = new_nodes
 
 
-def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 8_000_000) -> dict:
+def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 9_500_000) -> dict:
     with open(src_path, "rb") as f:
         src_gltf, bin_start, _blen = open_glb_header(f)
         bvs = src_gltf["bufferViews"]
         textures = src_gltf.get("textures", [])
         images = src_gltf.get("images", [])
 
-        # Stream each 4K PNG once: detect flat maps and keep at most 1024px RGB in memory (~3 MB each)
+        base_gltf = json.loads(json.dumps(src_gltf))
+        materials = base_gltf.get("materials", [])
+        meshes = base_gltf.get("meshes", [])
+        accessors = base_gltf.get("accessors", [])
+
+        # Identify off-stage Chair meshes to drop
+        drop_mat_indices = {i for i, m in enumerate(materials) if m.get("name") in DROP_MATERIALS}
+        drop_mesh_indices = set()
+        for mi, m in enumerate(meshes):
+            prims = m.get("primitives", [])
+            if prims and all(p.get("material") in drop_mat_indices for p in prims):
+                drop_mesh_indices.add(mi)
+
+        prune_nodes_and_meshes(base_gltf, drop_mesh_indices)
+        meshes = base_gltf["meshes"]
+
+        # Remap surviving materials (drop Chair material)
+        mat_remap = {}
+        new_materials = []
+        for mi, mat in enumerate(materials):
+            if mi in drop_mat_indices:
+                continue
+            mat_remap[mi] = len(new_materials)
+            new_materials.append(mat)
+        base_gltf["materials"] = new_materials
+        materials = new_materials
+
+        for m in meshes:
+            for p in m.get("primitives", []):
+                if "material" in p:
+                    p["material"] = mat_remap[p["material"]]
+
+        # Collect only image indices referenced by surviving materials
+        img_slot = {}
+        img_mats = collections.defaultdict(set)
+        active_img_indices = set()
+        for mat in materials:
+            mname = mat.get("name", "")
+            if mname == "Glass-windows":
+                continue
+            pbr = mat.get("pbrMetallicRoughness", {})
+            if "baseColorTexture" in pbr:
+                ii = textures[pbr["baseColorTexture"]["index"]]["source"]
+                active_img_indices.add(ii)
+                img_slot[ii] = "base"
+                img_mats[ii].add(mname)
+            if "metallicRoughnessTexture" in pbr:
+                ii = textures[pbr["metallicRoughnessTexture"]["index"]]["source"]
+                active_img_indices.add(ii)
+                img_slot.setdefault(ii, "mr")
+                img_mats[ii].add(mname)
+            if "normalTexture" in mat:
+                ii = textures[mat["normalTexture"]["index"]]["source"]
+                active_img_indices.add(ii)
+                img_slot.setdefault(ii, "normal")
+                img_mats[ii].add(mname)
+
+        # Stream each needed 4K PNG once -> keep max 2048px for hero baseColor, 1024px for others
         const_info = {}
-        resized_1024 = {}
-        for ii, img in enumerate(images):
-            bv = bvs[img["bufferView"]]
+        resized_imgs = {}
+        for ii in sorted(active_img_indices):
+            bv = bvs[images[ii]["bufferView"]]
             f.seek(bin_start + bv.get("byteOffset", 0))
             raw = f.read(bv["byteLength"])
             with Image.open(io.BytesIO(raw)) as im_raw:
@@ -157,27 +238,21 @@ def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 8_000_000) -> di
             is_flat, mean_rgb = is_near_constant(im_rgb)
             const_info[ii] = (is_flat, mean_rgb)
             if not is_flat:
-                if im_rgb.size[0] > 1024 or im_rgb.size[1] > 1024:
-                    resized_1024[ii] = im_rgb.resize((1024, 1024), Image.Resampling.LANCZOS)
+                cap = 2048 if (img_slot.get(ii) == "base" and (img_mats[ii] & HERO_BASE_MATERIALS)) else 1024
+                if im_rgb.size[0] > cap or im_rgb.size[1] > cap:
+                    resized_imgs[ii] = im_rgb.resize((cap, cap), Image.Resampling.LANCZOS)
                 else:
-                    resized_1024[ii] = im_rgb.copy()
+                    resized_imgs[ii] = im_rgb.copy()
             im_rgb.close()
 
-        # Repack geometry once (reused across quality ladder)
-        base_gltf = json.loads(json.dumps(src_gltf))
-        materials = base_gltf.get("materials", [])
-        meshes = base_gltf.get("meshes", [])
-        accessors = base_gltf.get("accessors", [])
-
-        img_slot = {}
-        img_mats = collections.defaultdict(set)
+        # Fold constant maps & patch Glass-windows
         for mat in materials:
             mname = mat.get("name", "")
             pbr = mat.get("pbrMetallicRoughness", {})
 
             if mname == "Glass-windows":
                 pbr.pop("metallicRoughnessTexture", None)
-                pbr["baseColorFactor"] = [0.82, 0.91, 1.0, 0.22]
+                pbr["baseColorFactor"] = [0.82, 0.91, 1.0, 0.16]
                 pbr["roughnessFactor"] = 0.08
                 pbr["metallicFactor"] = 0.05
                 mat["alphaMode"] = "BLEND"
@@ -185,35 +260,22 @@ def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 8_000_000) -> di
                 continue
 
             if "metallicRoughnessTexture" in pbr:
-                ti = pbr["metallicRoughnessTexture"]["index"]
-                ii = textures[ti]["source"]
-                is_flat, mean_rgb = const_info[ii]
+                ii = textures[pbr["metallicRoughnessTexture"]["index"]]["source"]
+                is_flat, mean_rgb = const_info.get(ii, (False, None))
                 if is_flat:
                     r_fac = pbr.get("roughnessFactor", 1.0) * (mean_rgb[1] / 255.0)
                     m_fac = pbr.get("metallicFactor", 1.0) * (mean_rgb[2] / 255.0)
                     pbr["roughnessFactor"] = round(max(0.0, min(1.0, r_fac)), 4)
                     pbr["metallicFactor"] = round(max(0.0, min(1.0, m_fac)), 4)
                     del pbr["metallicRoughnessTexture"]
-                else:
-                    img_slot[ii] = "mr"
-                    img_mats[ii].add(mname)
 
             if "normalTexture" in mat:
-                ti = mat["normalTexture"]["index"]
-                ii = textures[ti]["source"]
-                is_flat, _ = const_info[ii]
+                ii = textures[mat["normalTexture"]["index"]]["source"]
+                is_flat, _ = const_info.get(ii, (False, None))
                 if is_flat:
                     del mat["normalTexture"]
-                else:
-                    img_slot[ii] = "normal"
-                    img_mats[ii].add(mname)
 
-            if "baseColorTexture" in pbr:
-                ti = pbr["baseColorTexture"]["index"]
-                ii = textures[ti]["source"]
-                img_slot[ii] = "base"
-                img_mats[ii].add(mname)
-
+        # Strip TEXCOORD_1 & TEXCOORD_2 and repack geometry tightly
         used_accessors = set()
         for m in meshes:
             if "name" in m:
@@ -226,8 +288,6 @@ def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 8_000_000) -> di
                     used_accessors.add(acc_i)
                 if "indices" in p:
                     used_accessors.add(p["indices"])
-
-        prune_empty_nodes(base_gltf)
 
         geom_bin = bytearray()
         geom_bvs = []
@@ -283,7 +343,6 @@ def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 8_000_000) -> di
 
         base_gltf["accessors"] = new_accessors
 
-    # Collect active texture indices
     used_tex_indices = set()
     for mat in base_gltf.get("materials", []):
         pbr = mat.get("pbrMetallicRoughness", {})
@@ -294,14 +353,14 @@ def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 8_000_000) -> di
             if slot in mat:
                 used_tex_indices.add(mat[slot]["index"])
 
+    # High-fidelity quality ladder: crisp 2K Room/Paints + 1K 4:4:4 furniture maps
     profiles = [
-        (1024, 1024, 512, 82),
-        (1024, 768, 512, 80),
-        (1024, 512, 512, 78),
-        (768, 512, 512, 76),
+        (2048, 1024, 512, 86),
+        (1536, 1024, 512, 85),
+        (1024, 1024, 512, 84),
     ]
     chosen = None
-    for p_base, s_base, aux_px, base_q in profiles:
+    for hero_px, std_px, aux_px, base_q in profiles:
         gltf = json.loads(json.dumps(base_gltf))
         new_bin = bytearray(geom_bin)
         new_bvs = [dict(bv) for bv in geom_bvs]
@@ -318,14 +377,14 @@ def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 8_000_000) -> di
             mats = img_mats.get(old_ii, set())
 
             if slot == "base":
-                px = p_base if (mats & PRIMARY_BASE_MATERIALS) else s_base
-                jpg = encode_jpeg(resized_1024[old_ii], px, quality=base_q, subsampling=2)
+                px = hero_px if (mats & HERO_BASE_MATERIALS) else std_px
+                jpg = encode_jpeg(resized_imgs[old_ii], px, quality=base_q, subsampling=0)
             elif slot == "normal":
                 px = aux_px
-                jpg = encode_jpeg(resized_1024[old_ii], px, quality=84, subsampling=0)
+                jpg = encode_jpeg(resized_imgs[old_ii], px, quality=84, subsampling=0)
             else:
                 px = aux_px
-                jpg = encode_jpeg(resized_1024[old_ii], px, quality=78, subsampling=2)
+                jpg = encode_jpeg(resized_imgs[old_ii], px, quality=80, subsampling=2)
 
             h = hashlib.sha256(jpg).hexdigest()
             if h not in hash_to_new_img:
@@ -359,12 +418,12 @@ def optimize_glb(src_path: str, dst_path: str, max_bytes: int = 8_000_000) -> di
 
         total_len = write_glb(dst_path, gltf, new_bin)
         chosen = {
-            "profile": (p_base, s_base, aux_px, base_q),
+            "profile": (hero_px, std_px, aux_px, base_q),
             "bytes": total_len,
             "images": len(new_images),
             "vram_bytes": total_vram,
         }
-        if total_len <= max_bytes and total_vram <= 96 * 1024 * 1024:
+        if total_len <= max_bytes and total_vram <= 112 * 1024 * 1024:
             break
 
     return chosen
