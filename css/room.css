@@ -1,0 +1,1054 @@
+/* ==========================================================================
+   room.css — Interactive 3D Anime Room Home Hub (Dual-Mode Home)
+   Strictly scoped to html[data-home-mode="room"] + shared #homeModeToggle.
+   Zero bleed into Classic Radial Wheel, html[lang="ja"] Manga, #intro, or #pg.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. STRICT MODE ISOLATION
+   -------------------------------------------------------------------------- */
+html:not([data-home-mode="room"]) #roomStage {
+  display: none !important;
+}
+
+html[data-home-mode="room"] .bgfx,
+html[data-home-mode="room"] .grid-marks,
+html[data-home-mode="room"] .hd .block,
+html[data-home-mode="room"] .hd #buddy,
+html[data-home-mode="room"] .hd .title,
+html[data-home-mode="room"] .hd .arr,
+html[data-home-mode="room"] main#stage {
+  display: none !important;
+}
+
+html[data-home-mode="room"] body {
+  overflow: hidden;
+  background: var(--rm-canvas-bg);
+}
+
+/* --------------------------------------------------------------------------
+   2. DUAL THEME TOKENS (Light: Warm Sunlit Studio | Dark: Cozy Midnight Glass)
+   -------------------------------------------------------------------------- */
+:root {
+  --rm-canvas-bg: #dce6ef;
+  --rm-surface: rgba(248, 244, 236, 0.76);
+  --rm-surface-strong: rgba(252, 249, 243, 0.92);
+  --rm-surface-hover: rgba(255, 253, 249, 0.96);
+  --rm-ink: #171514;
+  --rm-ink-muted: rgba(23, 21, 20, 0.68);
+  --rm-border: rgba(23, 21, 20, 0.14);
+  --rm-accent: #df3a2c;
+  --rm-accent-soft: rgba(223, 58, 44, 0.16);
+  --rm-accent-ink: #ffffff;
+  --rm-shadow: 0 10px 30px rgba(18, 16, 14, 0.14), 0 1px 2px rgba(18, 16, 14, 0.08);
+  --rm-vignette: radial-gradient(
+    ellipse 86% 82% at 50% 48%,
+    transparent 58%,
+    rgba(22, 18, 14, 0.24) 100%
+  );
+  --rm-pin-dot: #fff9f2;
+  --rm-pin-ring: rgba(223, 58, 44, 0.85);
+}
+
+:root[data-theme="dark"] {
+  --rm-canvas-bg: #0b1124;
+  --rm-surface: rgba(15, 19, 32, 0.74);
+  --rm-surface-strong: rgba(18, 23, 38, 0.92);
+  --rm-surface-hover: rgba(26, 33, 54, 0.96);
+  --rm-ink: #f5f1e8;
+  --rm-ink-muted: rgba(245, 241, 232, 0.72);
+  --rm-border: rgba(245, 241, 232, 0.16);
+  --rm-accent: #ff6b4a;
+  --rm-accent-soft: rgba(255, 107, 74, 0.2);
+  --rm-accent-ink: #120d0c;
+  --rm-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --rm-vignette: radial-gradient(
+    ellipse 84% 80% at 50% 48%,
+    transparent 52%,
+    rgba(5, 8, 18, 0.5) 100%
+  );
+  --rm-pin-dot: #ffe9cf;
+  --rm-pin-ring: rgba(255, 140, 88, 0.92);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --rm-canvas-bg: #0b1124;
+    --rm-surface: rgba(15, 19, 32, 0.74);
+    --rm-surface-strong: rgba(18, 23, 38, 0.92);
+    --rm-surface-hover: rgba(26, 33, 54, 0.96);
+    --rm-ink: #f5f1e8;
+    --rm-ink-muted: rgba(245, 241, 232, 0.72);
+    --rm-border: rgba(245, 241, 232, 0.16);
+    --rm-accent: #ff6b4a;
+    --rm-accent-soft: rgba(255, 107, 74, 0.2);
+    --rm-accent-ink: #120d0c;
+    --rm-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --rm-vignette: radial-gradient(
+      ellipse 84% 80% at 50% 48%,
+      transparent 52%,
+      rgba(5, 8, 18, 0.5) 100%
+    );
+    --rm-pin-dot: #ffe9cf;
+    --rm-pin-ring: rgba(255, 140, 88, 0.92);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. SHARED MODE SWITCHER BUTTON (#homeModeToggle in .mark-wrap)
+   -------------------------------------------------------------------------- */
+.mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink, #171514) 16%, transparent);
+  background: color-mix(in srgb, var(--bg, #eeebe2) 72%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ink, #171514);
+  font:
+    600 11px/1 "Inter Tight",
+    "Inter",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    transform 0.2s ease,
+    box-shadow 0.25s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mode-btn[hidden] {
+  display: none !important;
+}
+
+.mode-btn:hover {
+  border-color: color-mix(in srgb, var(--ink, #171514) 32%, transparent);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--rm-accent);
+  outline-offset: 2px;
+}
+
+.mode-btn .mode-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  opacity: 0.65;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.mode-btn .mode-seg svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.mode-btn .mode-seg b {
+  font-weight: 600;
+}
+
+html[data-home-mode="room"] .mode-btn .mode-seg-room,
+html:not([data-home-mode="room"]) .mode-btn .mode-seg-classic {
+  background: var(--rm-accent);
+  color: var(--rm-accent-ink);
+  opacity: 1;
+}
+
+/* Ensure crisp Tankobon button look when in Japanese Classic Manga mode */
+html[lang="ja"]:not([data-home-mode="room"]) .mode-btn {
+  border: 2px solid var(--mg-ink, #111111);
+  background: var(--mg-paper-hi, #fffdf8);
+  color: var(--mg-ink, #111111);
+  box-shadow: 2px 2px 0 var(--mg-ui-shadow, #111111);
+  border-radius: 4px;
+}
+
+html[lang="ja"]:not([data-home-mode="room"]) .mode-btn .mode-seg {
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   4. FLOATING HEADER HUD ADAPTATION (html[data-home-mode="room"])
+   -------------------------------------------------------------------------- */
+html[data-home-mode="room"] .hd {
+  position: fixed !important;
+  inset-block-start: 0 !important;
+  inset-inline: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: max(14px, env(safe-area-inset-top, 0px)) clamp(14px, 2.4vw, 28px) 0 !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  z-index: 12 !important;
+  pointer-events: none;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-home-mode="room"] .hd .top-row {
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+html[data-home-mode="room"] .hd .hi {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--rm-surface) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--rm-border) !important;
+  box-shadow: var(--rm-shadow) !important;
+  color: var(--rm-ink) !important;
+  font-size: 12px !important;
+  line-height: 1.1 !important;
+  margin: 0 !important;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+}
+
+html[data-home-mode="room"] .hd .hi .hi-k {
+  display: none;
+}
+
+html[data-home-mode="room"] .hd .hi .hi-m {
+  font-style: normal;
+  font-family: "Unbounded", "Noto Sans JP", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rm-ink) !important;
+}
+
+html[data-home-mode="room"] .hd .hi .clk {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--rm-ink-muted) !important;
+  font-size: 11px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+html[data-home-mode="room"] .hd .hi .clk b,
+html[data-home-mode="room"] .hd .hi .clk time {
+  color: var(--rm-ink) !important;
+}
+
+html[data-home-mode="room"] .hd .hi .clk i {
+  background: var(--rm-accent) !important;
+}
+
+html[data-home-mode="room"] .hd .mark-wrap {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+}
+
+html[data-home-mode="room"] .hd .mode-btn,
+html[data-home-mode="room"] .hd .theme-btn,
+html[data-home-mode="room"] .hd .lang-btn {
+  background: var(--rm-surface) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--rm-border) !important;
+  color: var(--rm-ink) !important;
+  box-shadow: var(--rm-shadow) !important;
+  border-radius: 999px !important;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    transform 0.2s ease;
+}
+
+html[data-home-mode="room"] .hd .mark {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50%;
+  background: var(--rm-surface) !important;
+  border: 1px solid var(--rm-border) !important;
+  box-shadow: var(--rm-shadow) !important;
+  padding: 2px;
+}
+
+/* Compact floating identity + live Views & Stars pill beneath top-start */
+html[data-home-mode="room"] .hd .meta {
+  pointer-events: auto;
+  align-self: flex-start;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 6px 13px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background: var(--rm-surface) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--rm-border) !important;
+  box-shadow: var(--rm-shadow) !important;
+  color: var(--rm-ink) !important;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+}
+
+html[data-home-mode="room"] .hd .meta .meta-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+html[data-home-mode="room"] .hd .meta .meta-name {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  color: var(--rm-ink) !important;
+}
+
+html[data-home-mode="room"] .hd .meta .meta-role {
+  display: none !important;
+}
+
+html[data-home-mode="room"] .hd .meta .stats-badge {
+  gap: 6px;
+}
+
+html[data-home-mode="room"] .hd .meta .stat-pill {
+  color: var(--rm-ink) !important;
+  border-color: var(--rm-border) !important;
+  background: color-mix(in srgb, var(--rm-surface-strong) 65%, transparent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. FULL-VIEWPORT 3D ROOM STAGE (#roomStage)
+   -------------------------------------------------------------------------- */
+.room-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  background: var(--rm-canvas-bg);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: background-color 0.6s ease;
+}
+
+.room-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+
+.room-canvas-wrap.is-dragging {
+  cursor: grabbing;
+}
+
+.room-canvas-wrap.is-hovering {
+  cursor: pointer;
+}
+
+.room-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.room-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--rm-vignette);
+  z-index: 2;
+  transition: background 0.6s ease;
+}
+
+/* --------------------------------------------------------------------------
+   6. LOADING PROGRESS VEIL (#roomLoader)
+   -------------------------------------------------------------------------- */
+.room-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--rm-canvas-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition:
+    opacity 0.45s ease,
+    visibility 0.45s ease;
+}
+
+.room-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.room-loader-card {
+  width: min(340px, 88vw);
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--rm-surface-strong);
+  border: 1px solid var(--rm-border);
+  box-shadow: var(--rm-shadow);
+  color: var(--rm-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.room-loader-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font:
+    600 13px/1.2 "Inter Tight",
+    "Inter",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+}
+
+.room-loader-pct {
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--rm-accent);
+}
+
+.room-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rm-ink) 10%, transparent);
+  overflow: hidden;
+}
+
+.room-progress-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rm-accent);
+  transition: width 0.18s ease-out;
+}
+
+.room-skip-btn {
+  align-self: flex-end;
+  margin-top: 2px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--rm-border);
+  background: transparent;
+  color: var(--rm-ink-muted);
+  font:
+    600 12px/1 "Inter Tight",
+    "Inter",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.room-skip-btn:hover,
+.room-skip-btn:focus-visible {
+  color: var(--rm-ink);
+  border-color: color-mix(in srgb, var(--rm-ink) 35%, transparent);
+  background: var(--rm-surface);
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. PROJECTED 3D HOTSPOT PINS (#roomPins)
+   -------------------------------------------------------------------------- */
+.room-pins {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.room-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate3d(-9999px, -9999px, 0);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rm-ink);
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: opacity 0.22s ease;
+}
+
+.room-pin.is-behind {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.room-pin-beacon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transform: translate(-50%, -50%);
+}
+
+.room-pin-beacon::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rm-pin-ring);
+  background: color-mix(in srgb, var(--rm-surface-strong) 45%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.room-pin-beacon::after {
+  content: "";
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rm-accent);
+  box-shadow: 0 0 0 2px var(--rm-pin-dot);
+  transition: transform 0.25s ease;
+}
+
+.room-pin-card {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 0;
+  transform: translateY(-50%) scale(0.92);
+  transform-origin: left center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: var(--rm-surface-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--rm-border);
+  box-shadow: var(--rm-shadow);
+  color: var(--rm-ink);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[dir="rtl"] .room-pin-card {
+  transform-origin: right center;
+}
+
+.room-pin-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.room-pin-title {
+  font:
+    700 12px/1.1 "Unbounded",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.room-pin-sub {
+  font:
+    500 10.5px/1.15 "Inter Tight",
+    "Inter",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+  color: var(--rm-ink-muted);
+}
+
+.room-pin-open {
+  display: none;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--rm-accent);
+  color: var(--rm-accent-ink);
+  font:
+    700 11px/1 "Inter Tight",
+    "Inter",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+}
+
+/* Active / Hovered / Touch-Selected pin state */
+.room-pin.is-active,
+.room-pin.is-selected,
+.room-pin:hover,
+.room-pin:focus-visible {
+  z-index: 6;
+  outline: none;
+}
+
+.room-pin.is-active .room-pin-beacon::before,
+.room-pin.is-selected .room-pin-beacon::before,
+.room-pin:hover .room-pin-beacon::before,
+.room-pin:focus-visible .room-pin-beacon::before {
+  transform: scale(1.24);
+  background: var(--rm-accent);
+  border-color: var(--rm-pin-dot);
+}
+
+.room-pin.is-active .room-pin-beacon::after,
+.room-pin.is-selected .room-pin-beacon::after,
+.room-pin:hover .room-pin-beacon::after,
+.room-pin:focus-visible .room-pin-beacon::after {
+  background: var(--rm-pin-dot);
+  transform: scale(1.1);
+}
+
+.room-pin.is-active .room-pin-card,
+.room-pin.is-selected .room-pin-card,
+.room-pin:hover .room-pin-card,
+.room-pin:focus-visible .room-pin-card {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+  pointer-events: auto;
+}
+
+/* Touch 2-step preview reveals explicit localized "Buka ->" action badge */
+.room-pin.is-selected .room-pin-open {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Flip tooltip side if pin is near viewport end edge */
+.room-pin.flip-x .room-pin-card {
+  inset-inline-start: auto;
+  inset-inline-end: 16px;
+  transform-origin: right center;
+}
+
+html[dir="rtl"] .room-pin.flip-x .room-pin-card {
+  transform-origin: left center;
+}
+
+/* --------------------------------------------------------------------------
+   8. INTERACTION HINT, UTILITY CONTROLS & CC-BY-4.0 POPOVER
+   -------------------------------------------------------------------------- */
+.room-hint {
+  position: absolute;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--rm-surface);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--rm-border);
+  color: var(--rm-ink-muted);
+  font:
+    500 11.5px/1.2 "Inter Tight",
+    "Inter",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease,
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+
+.room-hint.is-faded {
+  opacity: 0;
+}
+
+.room-controls {
+  position: absolute;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: clamp(14px, 2.4vw, 28px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-ctrl-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--rm-border);
+  background: var(--rm-surface);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--rm-shadow);
+  color: var(--rm-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.room-ctrl-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.room-ctrl-btn:hover,
+.room-ctrl-btn:focus-visible {
+  background: var(--rm-surface-hover);
+  border-color: color-mix(in srgb, var(--rm-ink) 32%, transparent);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.room-credit-wrap {
+  position: relative;
+}
+
+.room-credit-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  inset-inline-end: 0;
+  width: min(280px, 84vw);
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--rm-surface-strong);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--rm-border);
+  box-shadow: var(--rm-shadow);
+  color: var(--rm-ink);
+  font:
+    500 12px/1.45 "Inter Tight",
+    "Inter",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+}
+
+.room-credit-popover[hidden] {
+  display: none;
+}
+
+.room-credit-heading {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--rm-ink-muted);
+  margin-bottom: 6px;
+}
+
+.room-credit-line,
+.room-credit-lic {
+  margin: 0;
+}
+
+.room-credit-lic {
+  margin-top: 4px;
+  color: var(--rm-ink-muted);
+}
+
+.room-credit-popover a {
+  color: var(--rm-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   9. PERSISTENT 10-SECTION QUICK NAVIGATION DOCK (#roomDock)
+   -------------------------------------------------------------------------- */
+.room-dock {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  max-width: calc(100vw - 28px);
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--rm-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--rm-border);
+  box-shadow: var(--rm-shadow);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.room-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.room-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rm-ink);
+  font:
+    600 12px/1 "Inter Tight",
+    "Inter",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.18s ease;
+}
+
+.room-dock-btn .room-dock-idx {
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-size: 10px;
+  opacity: 0.56;
+}
+
+.room-dock-btn:hover,
+.room-dock-btn.is-active,
+.room-dock-btn:focus-visible {
+  background: var(--rm-accent);
+  color: var(--rm-accent-ink);
+  outline: none;
+}
+
+.room-dock-btn:hover .room-dock-idx,
+.room-dock-btn.is-active .room-dock-idx,
+.room-dock-btn:focus-visible .room-dock-idx {
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   10. FALLBACK STATUS TOAST (#roomToast — outside #roomStage so Classic shows it)
+   -------------------------------------------------------------------------- */
+.room-toast {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  max-width: min(420px, 90vw);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--rm-surface-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--rm-border);
+  box-shadow: var(--rm-shadow);
+  color: var(--rm-ink);
+  font:
+    600 12.5px/1.3 "Inter Tight",
+    "Inter",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif;
+  text-align: center;
+}
+
+.room-toast[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   11. RESPONSIVE MOBILE PORTRAIT (<= 700px) & COARSE POINTERS
+   -------------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .mode-btn .mode-seg {
+    padding: 6px 8px;
+  }
+
+  .mode-btn .mode-lbl-classic {
+    display: none;
+  }
+
+  html[data-home-mode="room"] .hd {
+    padding: max(10px, env(safe-area-inset-top, 0px)) 12px 0 !important;
+    gap: 6px;
+  }
+
+  html[data-home-mode="room"] .hd .hi {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  html[data-home-mode="room"] .hd .hi .hi-m {
+    display: none;
+  }
+
+  html[data-home-mode="room"] .hd .mark {
+    display: none !important;
+  }
+
+  html[data-home-mode="room"] .hd .meta {
+    padding: 5px 10px !important;
+  }
+
+  html[data-home-mode="room"] .hd .meta .meta-name {
+    font-size: 11.5px !important;
+  }
+
+  .room-hint {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 110px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10.5px;
+  }
+
+  .room-controls {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: 12px;
+  }
+
+  .room-ctrl-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .room-dock {
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    right: 10px;
+    transform: none;
+    max-width: none;
+    border-radius: 20px;
+    padding: 6px 8px;
+    scroll-snap-type: x proximity;
+  }
+
+  .room-dock-btn {
+    min-height: 44px;
+    padding: 0 14px;
+    scroll-snap-align: center;
+    font-size: 12.5px;
+  }
+
+  .room-pin-beacon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .room-pin-card {
+    padding: 7px 11px;
+  }
+
+  .room-pin-sub {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .mode-btn {
+    min-height: 38px;
+  }
+
+  .room-ctrl-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .room-stage,
+  .room-vignette,
+  .room-loader,
+  .room-progress-bar,
+  .room-pin,
+  .room-pin-beacon::before,
+  .room-pin-beacon::after,
+  .room-pin-card,
+  .room-hint,
+  .room-ctrl-btn,
+  .room-dock,
+  .room-dock-btn,
+  .mode-btn,
+  .mode-btn .mode-seg {
+    transition: none !important;
+    animation: none !important;
+  }
+}

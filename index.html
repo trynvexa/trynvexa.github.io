@@ -93,6 +93,7 @@
     <link rel="stylesheet" href="css/projects-depot.css?v=401" />
     <link rel="stylesheet" href="css/estate.css?v=700" />
     <link rel="stylesheet" href="css/food.css?v=2" />
+    <link rel="stylesheet" href="css/room.css?v=1" />
   </head>
   <body>
     <noscript
@@ -865,6 +866,31 @@
         </p>
         <div class="mark-wrap">
           <button
+            class="mode-btn"
+            id="homeModeToggle"
+            type="button"
+            data-i18n-own="1"
+            hidden
+            aria-label="Ganti tampilan Home antara Kamar 3D dan Klasik"
+          >
+            <span class="mode-seg mode-seg-room" data-mode-seg="room">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3 3.5 7.8v8.4L12 21l8.5-4.8V7.8L12 3Z" />
+                <path d="M12 12.2 20.5 7.8M12 12.2 3.5 7.8M12 12.2V21" />
+              </svg>
+              <b class="mode-lbl-room">Kamar 3D</b>
+            </span>
+            <span class="mode-seg mode-seg-classic" data-mode-seg="classic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="6.5" height="6.5" rx="1.4" />
+                <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" />
+                <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" />
+                <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" />
+              </svg>
+              <b class="mode-lbl-classic">Klasik</b>
+            </span>
+          </button>
+          <button
             class="theme-btn"
             id="themeToggle"
             type="button"
@@ -1184,6 +1210,113 @@
       <button class="arr r" id="next" type="button" aria-label="Kartu berikutnya">&#9656;</button>
     </header>
 
+    <!-- Interactive 3D Anime Room Home Hub (active when html[data-home-mode="room"]) -->
+    <section
+      class="room-stage"
+      id="roomStage"
+      data-i18n-own="1"
+      aria-label="Kamar Anime 3D Interaktif"
+    >
+      <div class="room-canvas-wrap" id="roomCanvasWrap"></div>
+
+      <div class="room-vignette" aria-hidden="true"></div>
+
+      <!-- Loading Progress Veil -->
+      <div class="room-loader" id="roomLoader" role="status" aria-live="polite">
+        <div class="room-loader-card">
+          <div class="room-loader-top">
+            <span class="room-loader-label" id="roomLoaderLabel">Menyiapkan kamar 3D…</span>
+            <span class="room-loader-pct" id="roomProgressPct">0%</span>
+          </div>
+          <div class="room-progress-track" aria-hidden="true">
+            <div class="room-progress-bar" id="roomProgressBar"></div>
+          </div>
+          <button type="button" class="room-skip-btn" id="roomSkipClassic">
+            Buka Mode Klasik
+          </button>
+        </div>
+      </div>
+
+      <!-- Projected 3D Hotspot Pins -->
+      <div class="room-pins" id="roomPins"></div>
+
+      <!-- Subtle Interaction Hint -->
+      <div class="room-hint" id="roomHint" aria-hidden="true"></div>
+
+      <!-- Corner Utility Controls: Camera Reset & CC-BY-4.0 Attribution -->
+      <div class="room-controls" id="roomControls">
+        <button
+          type="button"
+          class="room-ctrl-btn"
+          id="roomResetBtn"
+          aria-label="Reset kamera"
+          title="Reset kamera"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+        <div class="room-credit-wrap">
+          <button
+            type="button"
+            class="room-ctrl-btn"
+            id="roomCreditBtn"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="roomCreditPopover"
+            aria-label="Kredit 3D"
+            title="Kredit 3D"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 10.5v5.5" />
+              <circle cx="12" cy="7.5" r=".7" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <div
+            class="room-credit-popover"
+            id="roomCreditPopover"
+            role="dialog"
+            aria-label="Atribusi Model 3D"
+            hidden
+          >
+            <strong class="room-credit-heading">Atribusi Model 3D</strong>
+            <p class="room-credit-line">
+              <a
+                href="https://sketchfab.com/3d-models/anime-stylized-room-free-223df82515de41e684720e2eaa02e93d"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Anime stylized room free</a
+              >
+              <span class="room-credit-by">oleh</span>
+              <a
+                href="https://sketchfab.com/CGlads"
+                target="_blank"
+                rel="noopener noreferrer"
+                >CG Lads</a
+              >
+            </p>
+            <p class="room-credit-lic">
+              <span class="room-credit-lic-lbl">Lisensi</span>:
+              <a
+                href="http://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >CC-BY-4.0</a
+              >
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persistent 10-Section Quick Navigation Dock -->
+      <nav class="room-dock" id="roomDock" aria-label="Navigasi cepat 10 bagian portofolio"></nav>
+    </section>
+
+    <!-- Non-blocking Fallback Status Toast (visible even after degrading to Classic) -->
+    <div class="room-toast" id="roomToast" data-i18n-own="1" role="status" aria-live="polite" hidden></div>
+
     <main class="stage" id="stage" aria-label="Karusel Kartu Radial">
       <div class="wheel" id="wheel">
         <svg class="ring" id="ring" aria-hidden="true"></svg>
@@ -1401,5 +1534,8 @@
     <script src="js/estate.js?v=700" defer></script>
     <script src="js/food-data.js?v=2" defer></script>
     <script src="js/food.js?v=2" defer></script>
+    <script src="js/gltf-loader.js?v=1" defer></script>
+    <script src="js/room-data.js?v=1" defer></script>
+    <script src="js/room.js?v=1" defer></script>
   </body>
 </html>
