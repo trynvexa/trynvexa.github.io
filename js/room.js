@@ -125,6 +125,8 @@
   var lastOpenedIdx = -1;
   var hintDismissed = false;
   var toastTimer = null;
+  var closeTimer = null;
+  var contextLostTimer = null;
 
   // Built DOM lists
   var dockBtns = [];
@@ -354,24 +356,37 @@
             '<span class="room-pin-open"></span>' +
             "</span>";
 
+          var lastPinPtrType = "";
+          var lastPinPtrTarget = null;
+          var lastPinPtrTime = 0;
+
           pin.addEventListener("pointerenter", function (ev) {
             if (ev.pointerType !== "touch") setHovered(idx);
           });
           pin.addEventListener("pointerleave", function (ev) {
             if (ev.pointerType !== "touch" && hoveredIdx === idx) setHovered(-1);
           });
+          pin.addEventListener("pointerdown", function (ev) {
+            if (ev.button > 0) return;
+            lastPinPtrType = ev.pointerType || "";
+            lastPinPtrTarget = ev.target;
+            lastPinPtrTime = performance.now();
+          });
           pin.addEventListener("pointerup", function (ev) {
+            if (ev.button > 0) return;
+            ev.stopPropagation();
+            lastPinPtrType = ev.pointerType || "";
+            lastPinPtrTarget = ev.target;
+            lastPinPtrTime = performance.now();
+          });
+          pin.addEventListener("click", function (ev) {
             ev.stopPropagation();
             dismissHint();
-            if (ev.pointerType === "touch") {
-              handleTouchSectionTap(idx, ev.target);
+            var isRecentTouch =
+              lastPinPtrType === "touch" && performance.now() - lastPinPtrTime < 500;
+            if (isRecentTouch) {
+              handleTouchSectionTap(idx, lastPinPtrTarget || ev.target);
             } else {
-              focusAndOpenSection(idx);
-            }
-          });
-          pin.addEventListener("keydown", function (ev) {
-            if (ev.key === "Enter" || ev.key === " ") {
-              ev.preventDefault();
               focusAndOpenSection(idx);
             }
           });
@@ -535,6 +550,8 @@
 
   function focusAndOpenSection(idx) {
     if (pageOpen) return;
+    clearTimeout(closeTimer);
+    closeTimer = null;
     lastOpenedIdx = idx;
     var openNow = function () {
       var origin = projectAnchorToScreen(idx);
@@ -748,7 +765,7 @@
     waitForThreeAndLoader(4500, function (THREE) {
       if (!THREE) {
         initStarted = false;
-        degradeToClassicWithToast();
+        if (currentMode === "room") degradeToClassicWithToast();
         return;
       }
       THREE_REF = THREE;
@@ -762,7 +779,7 @@
         });
       } catch (e) {
         initStarted = false;
-        degradeToClassicWithToast();
+        if (currentMode === "room") degradeToClassicWithToast();
         return;
       }
 
@@ -778,19 +795,27 @@
       canvasWrap.innerHTML = "";
       canvasWrap.appendChild(renderer.domElement);
 
-      // Context loss recovery
+      // Context loss recovery with bounded fallback to Classic
       renderer.domElement.addEventListener(
         "webglcontextlost",
         function (ev) {
           ev.preventDefault();
           contextLost = true;
           stopLoop();
+          clearTimeout(contextLostTimer);
+          contextLostTimer = setTimeout(function () {
+            if (contextLost && currentMode === "room" && !pageOpen && !document.hidden) {
+              degradeToClassicWithToast();
+            }
+          }, 1500);
         },
         false
       );
       renderer.domElement.addEventListener(
         "webglcontextrestored",
         function () {
+          clearTimeout(contextLostTimer);
+          contextLostTimer = null;
           contextLost = false;
           syncLoop();
         },
@@ -1031,7 +1056,7 @@
         },
         function () {
           initStarted = false;
-          degradeToClassicWithToast();
+          if (currentMode === "room") degradeToClassicWithToast();
         }
       );
     });
@@ -1159,7 +1184,9 @@
     if (!camera || !THREE_REF || !pinEls.length) return;
     var w = window.innerWidth;
     var h = window.innerHeight;
-    var isRtl = root.dir === "rtl";
+    var isRtl = root.dir === "rtl" || root.dataset.rtl === "1";
+    var hdEl = document.querySelector(".hd");
+    var topSafe = hdEl ? Math.max(76, Math.ceil(hdEl.getBoundingClientRect().bottom) + 10) : 84;
 
     for (var i = 0; i < DATA.SECTIONS.length; i++) {
       var pin = pinEls[i];
@@ -1167,28 +1194,31 @@
       tmpVec3.set(a[0], a[1], a[2]);
       tmpVec3.project(camera);
 
+      var sx = (tmpVec3.x * 0.5 + 0.5) * w;
+      var sy = (-tmpVec3.y * 0.5 + 0.5) * h;
+
       var behind =
         tmpVec3.z > 1 ||
         tmpVec3.z < -1 ||
         tmpVec3.x < -1.04 ||
         tmpVec3.x > 1.04 ||
         tmpVec3.y < -1.04 ||
-        tmpVec3.y > 1.04;
+        tmpVec3.y > 1.04 ||
+        sy < topSafe ||
+        sy > h - 76;
+
       if (behind) {
         pin.classList.add("is-behind");
-        continue;
-      }
-
-      var sx = (tmpVec3.x * 0.5 + 0.5) * w;
-      var sy = (-tmpVec3.y * 0.5 + 0.5) * h;
-
-      // Avoid overlapping top floating HUD or bottom dock
-      if (sy < 68 || sy > h - 76) {
-        pin.classList.add("is-behind");
+        pin.tabIndex = -1;
+        if (document.activeElement !== pin) {
+          pin.setAttribute("aria-hidden", "true");
+        }
         continue;
       }
 
       pin.classList.remove("is-behind");
+      pin.tabIndex = 0;
+      pin.removeAttribute("aria-hidden");
       pin.style.transform = "translate3d(" + sx.toFixed(1) + "px, " + sy.toFixed(1) + "px, 0)";
       var nearEnd = isRtl ? sx < w * 0.34 : sx > w * 0.66;
       pin.classList.toggle("flip-x", nearEnd);
@@ -1372,6 +1402,11 @@
       }
       syncLoop();
     } else {
+      glide = null;
+      clearTimeout(closeTimer);
+      closeTimer = null;
+      clearTimeout(contextLostTimer);
+      contextLostTimer = null;
       closeCreditPopover();
       clearSelection();
       setHovered(-1);
@@ -1483,6 +1518,11 @@
 
     window.addEventListener("zk-room-page-open", function () {
       pageOpen = true;
+      glide = null;
+      clearTimeout(closeTimer);
+      closeTimer = null;
+      clearTimeout(contextLostTimer);
+      contextLostTimer = null;
       closeCreditPopover();
       clearSelection();
       setHovered(-1);
@@ -1493,9 +1533,12 @@
       pageOpen = false;
       var closedIdx =
         ev && ev.detail && typeof ev.detail.idx === "number" ? ev.detail.idx : lastOpenedIdx;
+      clearTimeout(closeTimer);
       if (currentMode === "room") {
         // Brief delay aligns camera pull-back cleanly as iris finishes closing
-        setTimeout(function () {
+        closeTimer = setTimeout(function () {
+          closeTimer = null;
+          if (currentMode !== "room" || pageOpen) return;
           syncLoop();
           resetCameraOverview(560);
           if (closedIdx >= 0 && dockBtns[closedIdx]) {

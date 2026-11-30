@@ -6055,10 +6055,14 @@
         var nextLang = x[0];
         var reduce =
           window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var isRoomActive =
+          document.documentElement.dataset.homeMode === "room" &&
+          !document.body.classList.contains("covered");
         if (
           (prevLang === "ja" || nextLang === "ja") &&
           prevLang !== nextLang &&
           !reduce &&
+          !isRoomActive &&
           typeof document.startViewTransition === "function"
         ) {
           var rect = b.getBoundingClientRect();

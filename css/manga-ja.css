@@ -39,8 +39,8 @@ body:has(#pg:not([hidden])) .mg-page-num {
 /* --------------------------------------------------------------------------
    2. DUAL EDITION COLOR TOKENS (Light: Tankōbon Paper | Dark: Midnight Ink)
    -------------------------------------------------------------------------- */
-html[lang="ja"],
-html[lang="ja"][data-theme="light"] {
+html[lang="ja"]:not([data-home-mode="room"]),
+html[lang="ja"]:not([data-home-mode="room"])[data-theme="light"] {
   --bg: #f4efe4;
   --ink: #111111;
   --red: #df2e28;
@@ -64,7 +64,7 @@ html[lang="ja"][data-theme="light"] {
   --mg-dim-scrim: rgba(244, 239, 228, 0.32);
 }
 
-html[lang="ja"][data-theme="dark"] {
+html[lang="ja"]:not([data-home-mode="room"])[data-theme="dark"] {
   --bg: #0c0c0f;
   --ink: #f4efe4;
   --red: #f03e37;
@@ -89,7 +89,7 @@ html[lang="ja"][data-theme="dark"] {
 }
 
 @media (prefers-color-scheme: dark) {
-  html[lang="ja"]:not([data-theme="light"]) {
+  html[lang="ja"]:not([data-home-mode="room"]):not([data-theme="light"]) {
     --bg: #0c0c0f;
     --ink: #f4efe4;
     --red: #f03e37;
@@ -117,14 +117,14 @@ html[lang="ja"][data-theme="dark"] {
 /* --------------------------------------------------------------------------
    3. MANUSCRIPT PAGE CANVAS, HALFTONES, TONBO CROP MARKS & MONOCHROME BACKDROP
    -------------------------------------------------------------------------- */
-html[lang="ja"] body {
+html[lang="ja"]:not([data-home-mode="room"]) body {
   background: var(--mg-paper) !important;
   color: var(--mg-ink);
   font-family: "Unbounded", "Noto Sans JP", system-ui, sans-serif;
 }
 
 /* Replace soft radial pointer spotlight with crisp top/bottom Ben-Day halftone wash */
-html[lang="ja"] body::before {
+html[lang="ja"]:not([data-home-mode="room"]) body::before {
   background-image:
     radial-gradient(var(--mg-dot) 1.1px, transparent 1.1px),
     radial-gradient(var(--mg-dot) 0.9px, transparent 0.9px) !important;
@@ -152,23 +152,23 @@ html[lang="ja"] body::before {
 }
 
 /* Monochrome ink-etched studio backdrop (replaces glossy color wash) */
-html[lang="ja"] .bg-slide {
+html[lang="ja"]:not([data-home-mode="room"]) .bg-slide {
   filter: grayscale(1) contrast(1.42) blur(5px) !important;
 }
-html[lang="ja"] .bg-slide.on {
+html[lang="ja"]:not([data-home-mode="room"]) .bg-slide.on {
   opacity: 0.065 !important;
 }
-html[lang="ja"][data-theme="dark"] .bg-slide.on {
+html[lang="ja"]:not([data-home-mode="room"])[data-theme="dark"] .bg-slide.on {
   opacity: 0.055 !important;
   filter: grayscale(1) contrast(1.4) brightness(0.45) blur(5px) !important;
 }
 @media (prefers-color-scheme: dark) {
-  html[lang="ja"]:not([data-theme="light"]) .bg-slide.on {
+  html[lang="ja"]:not([data-home-mode="room"]):not([data-theme="light"]) .bg-slide.on {
     opacity: 0.055 !important;
     filter: grayscale(1) contrast(1.4) brightness(0.45) blur(5px) !important;
   }
 }
-html[lang="ja"] .bgfx::before {
+html[lang="ja"]:not([data-home-mode="room"]) .bgfx::before {
   background: radial-gradient(
     ellipse 92% 84% at 50% 48%,
     transparent 50%,
@@ -177,7 +177,7 @@ html[lang="ja"] .bgfx::before {
 }
 
 /* Double-ruled manga manuscript page frame + vertical desktop marginalia */
-html[lang="ja"] .mg-frame {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-frame {
   position: fixed;
   inset: 12px;
   pointer-events: none;
@@ -188,7 +188,7 @@ html[lang="ja"] .mg-frame {
     inset 0 0 0 4.2px color-mix(in srgb, var(--mg-ink) 30%, transparent);
 }
 
-html[lang="ja"] .mg-code {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-code {
   position: absolute;
   top: 66%;
   font-family: "Space Mono", "Noto Sans JP", monospace;
@@ -200,100 +200,100 @@ html[lang="ja"] .mg-code {
   white-space: nowrap;
   user-select: none;
 }
-html[lang="ja"] .mg-code-l {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-code-l {
   left: 11px;
   transform: translate(-50%, -50%) rotate(-90deg);
 }
-html[lang="ja"] .mg-code-r {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-code-r {
   right: 11px;
   transform: translate(50%, -50%) rotate(90deg);
 }
 @media (max-width: 900px) {
-  html[lang="ja"] .mg-code {
+  html[lang="ja"]:not([data-home-mode="room"]) .mg-code {
     display: none;
   }
 }
 
 /* Japanese Print Crop Marks (Tonbo) on .grid-marks */
-html[lang="ja"] .grid-marks {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks {
   z-index: 9;
 }
-html[lang="ja"] .grid-marks .cross {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross {
   font-size: 0;
   width: 14px;
   height: 14px;
   opacity: 0.72;
   transform: none;
 }
-html[lang="ja"] .grid-marks .cross::before,
-html[lang="ja"] .grid-marks .cross::after {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross::before,
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross::after {
   content: "";
   position: absolute;
   background: var(--mg-ink);
 }
-html[lang="ja"] .grid-marks .cross:nth-child(1) {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(1) {
   top: 2px !important;
   left: 2px !important;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(1)::before {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(1)::before {
   top: 4px;
   left: 0;
   width: 11px;
   height: 1.5px;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(1)::after {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(1)::after {
   top: 0;
   left: 4px;
   width: 1.5px;
   height: 11px;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(2) {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(2) {
   top: 2px !important;
   right: 2px !important;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(2)::before {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(2)::before {
   top: 4px;
   right: 0;
   width: 11px;
   height: 1.5px;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(2)::after {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(2)::after {
   top: 0;
   right: 4px;
   width: 1.5px;
   height: 11px;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(3),
-html[lang="ja"] .grid-marks .cross:nth-child(4) {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(3),
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(4) {
   display: none;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(5) {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(5) {
   bottom: 2px !important;
   left: 2px !important;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(5)::before {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(5)::before {
   bottom: 4px;
   left: 0;
   width: 11px;
   height: 1.5px;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(5)::after {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(5)::after {
   bottom: 0;
   left: 4px;
   width: 1.5px;
   height: 11px;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(6) {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(6) {
   bottom: 2px !important;
   right: 2px !important;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(6)::before {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(6)::before {
   bottom: 4px;
   right: 0;
   width: 11px;
   height: 1.5px;
 }
-html[lang="ja"] .grid-marks .cross:nth-child(6)::after {
+html[lang="ja"]:not([data-home-mode="room"]) .grid-marks .cross:nth-child(6)::after {
   bottom: 0;
   right: 4px;
   width: 1.5px;
@@ -303,32 +303,32 @@ html[lang="ja"] .grid-marks .cross:nth-child(6)::after {
 /* --------------------------------------------------------------------------
    4. HEADER PANEL (.hd) — NARRATION BOX, CONTROLS, HANKO, LOGO, BUDDY & OBI
    -------------------------------------------------------------------------- */
-html[lang="ja"] .hd {
+html[lang="ja"]:not([data-home-mode="room"]) .hd {
   padding: clamp(14px, 1.8vw, 20px) clamp(28px, 4.5vw, 64px) 0;
   height: clamp(266px, 37.5svh, 326px);
 }
 
 /* 4a. Top-Left Manga Narration Caption Box */
-html[lang="ja"] .hd .hi {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .hi {
   background: var(--mg-paper-hi);
   border: 2.5px solid var(--mg-ink);
   box-shadow: 4px 4px 0 var(--mg-ui-shadow);
   padding: 6px 12px 5px;
   gap: 2px !important;
 }
-html[lang="ja"] .hd .hi .hi-k {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .hi .hi-k {
   font-family: "Space Mono", "Noto Sans JP", monospace;
   font-weight: 700;
   font-size: clamp(8.5px, 0.78vw, 10px);
   letter-spacing: 0.1em;
   color: var(--mg-red);
 }
-html[lang="ja"] .hd .hi .hi-k::before {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .hi .hi-k::before {
   height: 2px;
   width: 14px;
   background: var(--mg-red);
 }
-html[lang="ja"] .hd .hi .hi-m {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .hi .hi-m {
   font-family: "Noto Sans JP", sans-serif;
   font-style: normal;
   font-weight: 900;
@@ -338,7 +338,7 @@ html[lang="ja"] .hd .hi .hi-m {
   color: var(--mg-ink);
   margin-top: 1px;
 }
-html[lang="ja"] .hd .hi .clk {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .hi .clk {
   margin-top: 3px !important;
   padding-top: 4px;
   width: 100%;
@@ -349,7 +349,7 @@ html[lang="ja"] .hd .hi .clk {
   letter-spacing: 0.08em;
   opacity: 0.92;
 }
-html[lang="ja"] .hd .hi .clk i {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .hi .clk i {
   width: 7px;
   height: 7px;
   border-radius: 0;
@@ -357,11 +357,11 @@ html[lang="ja"] .hd .hi .clk i {
 }
 
 /* 4b. Top-Right Ink-Stamped Controls & Mascot Cameo Panel */
-html[lang="ja"] .hd .mark-wrap {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .mark-wrap {
   gap: 10px;
 }
-html[lang="ja"] .hd .lang-btn,
-html[lang="ja"] .hd .theme-btn {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .lang-btn,
+html[lang="ja"]:not([data-home-mode="room"]) .hd .theme-btn {
   border-radius: 3px;
   border: 2px solid var(--mg-ink);
   background: var(--mg-paper-hi);
@@ -375,57 +375,57 @@ html[lang="ja"] .hd .theme-btn {
     background 0.14s ease,
     color 0.14s ease;
 }
-html[lang="ja"] .hd .lang-btn .n {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .lang-btn .n {
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
 }
-html[lang="ja"] .hd .lang-btn[aria-expanded="true"] {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .lang-btn[aria-expanded="true"] {
   background: var(--mg-ink);
   color: var(--mg-paper);
   border-color: var(--mg-ink);
 }
 @media (hover: hover) {
-  html[lang="ja"] .hd .lang-btn:hover,
-  html[lang="ja"] .hd .theme-btn:hover {
+  html[lang="ja"]:not([data-home-mode="room"]) .hd .lang-btn:hover,
+  html[lang="ja"]:not([data-home-mode="room"]) .hd .theme-btn:hover {
     background: var(--mg-ink);
     color: var(--mg-paper);
     border-color: var(--mg-ink);
     transform: none;
   }
 }
-html[lang="ja"] .hd .lang-btn:active,
-html[lang="ja"] .hd .theme-btn:active {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .lang-btn:active,
+html[lang="ja"]:not([data-home-mode="room"]) .hd .theme-btn:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--mg-ui-shadow);
 }
 
 /* Manga Index Dropdown / Mobile Drawer for Language Switcher */
-html[lang="ja"] .lang-menu {
+html[lang="ja"]:not([data-home-mode="room"]) .lang-menu {
   background: var(--mg-paper-hi);
   color: var(--mg-ink);
   border: 2.5px solid var(--mg-ink);
   border-radius: 4px;
   box-shadow: 5px 5px 0 var(--mg-ui-shadow);
 }
-html[lang="ja"] .lang-opt {
+html[lang="ja"]:not([data-home-mode="room"]) .lang-opt {
   border-radius: 2px;
   font-family: "Noto Sans JP", "Unbounded", sans-serif;
   font-weight: 700;
 }
-html[lang="ja"] .lang-opt:hover {
+html[lang="ja"]:not([data-home-mode="room"]) .lang-opt:hover {
   background: color-mix(in srgb, var(--mg-ink) 12%, transparent);
 }
-html[lang="ja"] .lang-opt[aria-checked="true"] {
+html[lang="ja"]:not([data-home-mode="room"]) .lang-opt[aria-checked="true"] {
   background: var(--mg-ink);
   color: var(--mg-paper);
 }
-html[lang="ja"] .lang-opt[aria-checked="true"]::after {
+html[lang="ja"]:not([data-home-mode="room"]) .lang-opt[aria-checked="true"]::after {
   background: var(--mg-red);
   border-radius: 0;
 }
 
 /* Mascot Eye Badge -> Mini Manga Cameo Panel */
-html[lang="ja"] .hd .mark {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .mark {
   width: 42px;
   height: 42px;
   padding: 2px;
@@ -439,7 +439,7 @@ html[lang="ja"] .hd .mark {
 }
 
 /* 4c. Vermilion Hanko Vertical Banner (.block) + Diagonal Crosshatch Shadow */
-html[lang="ja"] .hd .block {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .block {
   top: 14px;
   bottom: 46px;
   width: clamp(58px, 7vw, 88px) !important;
@@ -452,14 +452,14 @@ html[lang="ja"] .hd .block {
   justify-content: center;
   padding-top: 10px;
 }
-html[lang="ja"] .hd .block::after {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .block::after {
   border: 2.5px solid var(--mg-ink) !important;
   background: repeating-linear-gradient(-45deg, var(--mg-ink) 0 1.5px, transparent 1.5px 5px);
   opacity: 0.34;
   transform: translate(10px, 8px);
   z-index: -1;
 }
-html[lang="ja"] .mg-hanko-txt {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-hanko-txt {
   display: block;
   writing-mode: vertical-rl;
   text-orientation: upright;
@@ -477,7 +477,7 @@ html[lang="ja"] .mg-hanko-txt {
 }
 
 /* 4d. Kinetic Manga Title Logo ("ポートフォリオ") */
-html[lang="ja"] .title {
+html[lang="ja"]:not([data-home-mode="room"]) .title {
   font-family: "Dela Gothic One", "Noto Sans JP", sans-serif;
   font-weight: 400;
   font-size: clamp(32px, min(7.4vw, 9.2svh), 92px);
@@ -485,7 +485,7 @@ html[lang="ja"] .title {
   align-self: end;
   margin-bottom: 6px;
 }
-html[lang="ja"] .title .t1 {
+html[lang="ja"]:not([data-home-mode="room"]) .title .t1 {
   filter: none !important;
   color: var(--mg-paper-hi);
   -webkit-text-stroke: 3px var(--mg-ink);
@@ -495,7 +495,7 @@ html[lang="ja"] .title .t1 {
     4px 4px 0 var(--mg-ink),
     6px 6px 0 var(--mg-ink) !important;
 }
-html[lang="ja"][data-theme="dark"] .title .t1 {
+html[lang="ja"]:not([data-home-mode="room"])[data-theme="dark"] .title .t1 {
   color: #15151a;
   -webkit-text-stroke: 2.5px #f4efe4;
   text-shadow:
@@ -503,7 +503,7 @@ html[lang="ja"][data-theme="dark"] .title .t1 {
     5px 5px 0 var(--mg-red) !important;
 }
 @media (prefers-color-scheme: dark) {
-  html[lang="ja"]:not([data-theme="light"]) .title .t1 {
+  html[lang="ja"]:not([data-home-mode="room"]):not([data-theme="light"]) .title .t1 {
     color: #15151a;
     -webkit-text-stroke: 2.5px #f4efe4;
     text-shadow:
@@ -511,9 +511,9 @@ html[lang="ja"][data-theme="dark"] .title .t1 {
       5px 5px 0 var(--mg-red) !important;
   }
 }
-html[lang="ja"] .title .t1 i:hover,
-html[lang="ja"] .title .t1 i.hot,
-html[lang="ja"] .title .t1 i.seated {
+html[lang="ja"]:not([data-home-mode="room"]) .title .t1 i:hover,
+html[lang="ja"]:not([data-home-mode="room"]) .title .t1 i.hot,
+html[lang="ja"]:not([data-home-mode="room"]) .title .t1 i.seated {
   color: var(--mg-red);
   -webkit-text-stroke: 3px var(--mg-ink);
   text-shadow:
@@ -521,9 +521,9 @@ html[lang="ja"] .title .t1 i.seated {
     4px 4px 0 var(--mg-ink),
     6px 6px 0 var(--mg-ink) !important;
 }
-html[lang="ja"][data-theme="dark"] .title .t1 i:hover,
-html[lang="ja"][data-theme="dark"] .title .t1 i.hot,
-html[lang="ja"][data-theme="dark"] .title .t1 i.seated {
+html[lang="ja"]:not([data-home-mode="room"])[data-theme="dark"] .title .t1 i:hover,
+html[lang="ja"]:not([data-home-mode="room"])[data-theme="dark"] .title .t1 i.hot,
+html[lang="ja"]:not([data-home-mode="room"])[data-theme="dark"] .title .t1 i.seated {
   color: var(--mg-red);
   -webkit-text-stroke: 2.5px #f4efe4;
   text-shadow:
@@ -531,9 +531,9 @@ html[lang="ja"][data-theme="dark"] .title .t1 i.seated {
     5px 5px 0 #000000 !important;
 }
 @media (prefers-color-scheme: dark) {
-  html[lang="ja"]:not([data-theme="light"]) .title .t1 i:hover,
-  html[lang="ja"]:not([data-theme="light"]) .title .t1 i.hot,
-  html[lang="ja"]:not([data-theme="light"]) .title .t1 i.seated {
+  html[lang="ja"]:not([data-home-mode="room"]):not([data-theme="light"]) .title .t1 i:hover,
+  html[lang="ja"]:not([data-home-mode="room"]):not([data-theme="light"]) .title .t1 i.hot,
+  html[lang="ja"]:not([data-home-mode="room"]):not([data-theme="light"]) .title .t1 i.seated {
     color: var(--mg-red);
     -webkit-text-stroke: 2.5px #f4efe4;
     text-shadow:
@@ -543,7 +543,7 @@ html[lang="ja"][data-theme="dark"] .title .t1 i.seated {
 }
 
 /* 4e. Buddy Micro-SFX Pop */
-html[lang="ja"] #buddy .mg-sfx {
+html[lang="ja"]:not([data-home-mode="room"]) #buddy .mg-sfx {
   position: absolute;
   top: -12px;
   left: 78%;
@@ -562,7 +562,7 @@ html[lang="ja"] #buddy .mg-sfx {
   transform: translate(0, 6px) scale(0.55) rotate(8deg);
   transform-origin: left bottom;
 }
-html[lang="ja"] #buddy .mg-sfx.on {
+html[lang="ja"]:not([data-home-mode="room"]) #buddy .mg-sfx.on {
   animation: mgSfxPop 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes mgSfxPop {
@@ -585,32 +585,32 @@ html[lang="ja"] #buddy .mg-sfx.on {
 }
 
 /* 4f. Author & Stats Obi Divider Strip (.meta) + Manga Toast */
-html[lang="ja"] .hd .meta {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .meta {
   background: var(--mg-paper-hi);
   border-top: 2.5px solid var(--mg-ink);
   border-bottom: 2.5px solid var(--mg-ink);
   margin: 0 calc(clamp(28px, 4.5vw, 64px) * -1 + 12px);
   padding: 6px calc(clamp(28px, 4.5vw, 64px) - 12px);
 }
-html[lang="ja"] .hd .meta .meta-author {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .meta .meta-author {
   flex-direction: row;
   align-items: center;
   gap: 14px;
 }
-html[lang="ja"] .hd .meta .meta-name {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .meta .meta-name {
   font-family: "Instrument Serif", Georgia, serif !important;
   font-style: italic !important;
   font-size: clamp(20px, 2.3vw, 29px) !important;
   color: var(--mg-ink);
 }
-html[lang="ja"] .hd .meta .meta-role {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .meta .meta-role {
   font-family: "Noto Sans JP", "Space Mono", sans-serif !important;
   font-weight: 700 !important;
   font-size: clamp(9.5px, 0.95vw, 11.5px) !important;
   letter-spacing: 0.08em !important;
   color: var(--mg-ink) !important;
 }
-html[lang="ja"] .hd .meta .meta-role::before {
+html[lang="ja"]:not([data-home-mode="room"]) .hd .meta .meta-role::before {
   content: "";
   width: 7px !important;
   height: 7px !important;
@@ -619,7 +619,7 @@ html[lang="ja"] .hd .meta .meta-role::before {
 }
 
 /* Stats Badge -> Sharp Double-Cell Collector Ink Counter */
-html[lang="ja"] .stats-badge {
+html[lang="ja"]:not([data-home-mode="room"]) .stats-badge {
   padding: 0 !important;
   gap: 0 !important;
   border-radius: 3px !important;
@@ -629,7 +629,7 @@ html[lang="ja"] .stats-badge {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html[lang="ja"] .stat-pill {
+html[lang="ja"]:not([data-home-mode="room"]) .stat-pill {
   border-radius: 0 !important;
   height: 26px !important;
   padding: 0 9px !important;
@@ -637,38 +637,38 @@ html[lang="ja"] .stat-pill {
   font-weight: 700 !important;
   color: var(--mg-ink) !important;
 }
-html[lang="ja"] .stat-star {
+html[lang="ja"]:not([data-home-mode="room"]) .stat-star {
   border-left: 2px solid var(--mg-ink) !important;
   background: var(--mg-paper-hi) !important;
 }
-html[lang="ja"] .stat-star:hover {
+html[lang="ja"]:not([data-home-mode="room"]) .stat-star:hover {
   background: var(--mg-ink) !important;
   color: var(--mg-paper) !important;
   transform: none !important;
 }
-html[lang="ja"] .stat-star.is-starred {
+html[lang="ja"]:not([data-home-mode="room"]) .stat-star.is-starred {
   background: var(--mg-red) !important;
   color: #fffdf8 !important;
   border-color: var(--mg-ink) !important;
 }
-html[lang="ja"][data-theme="dark"] .stat-star.is-starred {
+html[lang="ja"]:not([data-home-mode="room"])[data-theme="dark"] .stat-star.is-starred {
   background: #c8251e !important;
   color: #fffdf8 !important;
 }
 @media (prefers-color-scheme: dark) {
-  html[lang="ja"]:not([data-theme="light"]) .stat-star.is-starred {
+  html[lang="ja"]:not([data-home-mode="room"]):not([data-theme="light"]) .stat-star.is-starred {
     background: #c8251e !important;
     color: #fffdf8 !important;
   }
 }
-html[lang="ja"] .stat-star.is-starred .star-ico {
+html[lang="ja"]:not([data-home-mode="room"]) .stat-star.is-starred .star-ico {
   fill: #fffdf8 !important;
   stroke: #fffdf8 !important;
   filter: none !important;
 }
 
 /* Manga Speech Toast (.stat-toast) */
-html[lang="ja"] .stat-toast .toast-pill {
+html[lang="ja"]:not([data-home-mode="room"]) .stat-toast .toast-pill {
   border-radius: 4px;
   background: var(--mg-paper-hi) !important;
   border: 2.5px solid var(--mg-ink) !important;
@@ -676,7 +676,7 @@ html[lang="ja"] .stat-toast .toast-pill {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html[lang="ja"] .stat-toast .toast-text {
+html[lang="ja"]:not([data-home-mode="room"]) .stat-toast .toast-text {
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
   color: var(--mg-ink) !important;
@@ -687,7 +687,7 @@ html[lang="ja"] .stat-toast .toast-text {
    -------------------------------------------------------------------------- */
 
 /* 5a. Dynamic Radial SVG Speedlines (Shūchūsen) */
-html[lang="ja"] .mg-speedlines {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-speedlines {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -701,25 +701,25 @@ html[lang="ja"] .mg-speedlines {
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.22s ease;
 }
-html[lang="ja"] .mg-speed-hole {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-speed-hole {
   fill: var(--mg-paper);
 }
-html[lang="ja"] .stage.moving .mg-speedlines,
-html[lang="ja"] .stage.drag .mg-speedlines,
-html[lang="ja"] .stage.mg-snap .mg-speedlines {
+html[lang="ja"]:not([data-home-mode="room"]) .stage.moving .mg-speedlines,
+html[lang="ja"]:not([data-home-mode="room"]) .stage.drag .mg-speedlines,
+html[lang="ja"]:not([data-home-mode="room"]) .stage.mg-snap .mg-speedlines {
   transform: scale(1.035);
   opacity: 1;
 }
-html[lang="ja"] .stage.mg-snap .mg-speedlines g {
+html[lang="ja"]:not([data-home-mode="room"]) .stage.mg-snap .mg-speedlines g {
   fill: var(--mg-speed-snap);
 }
 
 /* 5b. Compass Dial Ring (#ring) */
-html[lang="ja"] .ring circle:first-of-type {
+html[lang="ja"]:not([data-home-mode="room"]) .ring circle:first-of-type {
   stroke: var(--mg-ink);
   stroke-width: 2.5;
 }
-html[lang="ja"] .ring text {
+html[lang="ja"]:not([data-home-mode="room"]) .ring text {
   font-family: "Noto Sans JP", "Space Mono", sans-serif !important;
   font-weight: 900 !important;
   fill: var(--mg-ink) !important;
@@ -729,7 +729,7 @@ html[lang="ja"] .ring text {
 /* 5c. Prev/Next Action Arrows — ONLY when hover-capable / fine pointer!
    Strictly preserves css/pages.css:4140 (v218) sr-only touch-only hidden arrows! */
 @media (hover: hover), (pointer: fine) {
-  html[lang="ja"] body .hd .arr {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .arr {
     top: 64% !important;
     width: 42px !important;
     height: 42px !important;
@@ -751,49 +751,49 @@ html[lang="ja"] .ring text {
       background 0.14s ease,
       color 0.14s ease;
   }
-  html[lang="ja"].intro-on body .hd .arr {
+  html[lang="ja"]:not([data-home-mode="room"]).intro-on body .hd .arr {
     opacity: 0 !important;
   }
-  html[lang="ja"] body .hd .arr.l {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .arr.l {
     left: clamp(20px, 2.4vw, 34px) !important;
   }
-  html[lang="ja"] body .hd .arr.r {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .arr.r {
     right: clamp(20px, 2.4vw, 34px) !important;
   }
-  html[lang="ja"] body .hd .arr:hover {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .arr:hover {
     background: var(--mg-ink) !important;
     color: var(--mg-paper) !important;
     transform: translateY(-50%) scale(1.04) !important;
   }
-  html[lang="ja"] body .hd .arr:active {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .arr:active {
     transform: translateY(-50%) translate(2px, 2px) !important;
     box-shadow: 2px 2px 0 var(--mg-ui-shadow) !important;
   }
   @media (max-width: 700px) {
-    html[lang="ja"] body .hd .arr {
+    html[lang="ja"]:not([data-home-mode="room"]) body .hd .arr {
       top: 56% !important;
       width: 38px !important;
       height: 38px !important;
       font-size: 14px !important;
     }
-    html[lang="ja"] body .hd .arr.l {
+    html[lang="ja"]:not([data-home-mode="room"]) body .hd .arr.l {
       left: 14px !important;
     }
-    html[lang="ja"] body .hd .arr.r {
+    html[lang="ja"]:not([data-home-mode="room"]) body .hd .arr.r {
       right: 14px !important;
     }
   }
 }
 
 /* 5d. Chapter Cover Cards (.card) — Print Geometry, Chapter Stamp & Plaque */
-html[lang="ja"] .card {
+html[lang="ja"]:not([data-home-mode="room"]) .card {
   border-radius: 4px !important;
   border: 3px solid var(--mg-ink) !important;
   box-shadow: 6px 6px 0 var(--mg-shadow) !important;
   background: var(--mg-paper-hi);
 }
 /* Crisp inner print keyline */
-html[lang="ja"] .card::after {
+html[lang="ja"]:not([data-home-mode="room"]) .card::after {
   content: "" !important;
   position: absolute;
   inset: 5px;
@@ -811,29 +811,29 @@ html[lang="ja"] .card::after {
   pointer-events: none;
 }
 /* Remove rainbow holographic prism sheen from motion3d.css on active card in Manga Mode */
-html[lang="ja"] .card.on::before {
+html[lang="ja"]:not([data-home-mode="room"]) .card.on::before {
   content: none !important;
   display: none !important;
 }
 
 /* Repurpose .gr as crisp Ben-Day halftone dot screen */
-html[lang="ja"] .card .gr {
+html[lang="ja"]:not([data-home-mode="room"]) .card .gr {
   display: block !important;
   background: radial-gradient(var(--mg-dot-strong) 1px, transparent 1px) 0 0 / 4px 4px !important;
   opacity: 0.55;
   transition: opacity 0.25s ease;
   z-index: 4;
 }
-html[lang="ja"] .card.on .gr {
+html[lang="ja"]:not([data-home-mode="room"]) .card.on .gr {
   opacity: 0;
 }
 /* Crisp flat matte sheen instead of glossy plastic gradient */
-html[lang="ja"] .card .gl {
+html[lang="ja"]:not([data-home-mode="room"]) .card .gl {
   opacity: 0.14;
 }
 
 /* Chapter Stamp Badge (第01話 .. 第09話) */
-html[lang="ja"] .card .mg-ch {
+html[lang="ja"]:not([data-home-mode="room"]) .card .mg-ch {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -853,18 +853,18 @@ html[lang="ja"] .card .mg-ch {
     color 0.2s ease,
     border-color 0.2s ease;
 }
-html[lang="ja"] .card.on .mg-ch {
+html[lang="ja"]:not([data-home-mode="room"]) .card.on .mg-ch {
   background: var(--mg-red);
   color: #fffdf8;
   border-color: var(--mg-ink);
   box-shadow: 2px 2px 0 var(--mg-ink);
 }
-html[lang="ja"] .card.face-down .mg-ch {
+html[lang="ja"]:not([data-home-mode="room"]) .card.face-down .mg-ch {
   opacity: 0 !important;
 }
 
 /* High-Contrast Manga Caption Plaque (.lb) */
-html[lang="ja"] .card .lb {
+html[lang="ja"]:not([data-home-mode="room"]) .card .lb {
   left: 10px !important;
   bottom: 10px !important;
   padding: 4px 10px;
@@ -885,26 +885,26 @@ html[lang="ja"] .card .lb {
 
 /* Desktop (pointer: fine): FULL Ink-to-Color + Double Vermilion Offset Shadow */
 @media (pointer: fine) {
-  html[lang="ja"] .card:not(.on) .portrait-img {
+  html[lang="ja"]:not([data-home-mode="room"]) .card:not(.on) .portrait-img {
     filter: grayscale(1) contrast(1.24) brightness(1.04);
     transition:
       filter 0.3s ease,
       transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  html[lang="ja"] .card.on .portrait-img {
+  html[lang="ja"]:not([data-home-mode="room"]) .card.on .portrait-img {
     filter: saturate(1.08) contrast(1.04);
   }
-  html[lang="ja"] .card.on {
+  html[lang="ja"]:not([data-home-mode="room"]) .card.on {
     box-shadow:
       6px 6px 0 var(--mg-ink),
       11px 11px 0 var(--mg-red) !important;
   }
-  html[lang="ja"] .card.on.tilting {
+  html[lang="ja"]:not([data-home-mode="room"]) .card.on.tilting {
     box-shadow:
       calc(6px + var(--cx, 0) * -6px) calc(6px + var(--cy, 0) * -5px) 0 var(--mg-ink),
       calc(11px + var(--cx, 0) * -10px) calc(11px + var(--cy, 0) * -8px) 0 var(--mg-red) !important;
   }
-  html[lang="ja"] .card:hover .lb {
+  html[lang="ja"]:not([data-home-mode="room"]) .card:hover .lb {
     transform: translate3d(calc(var(--cx, 0) * 3px), calc(var(--cy, 0) * 2px), 0) !important;
     text-shadow: none !important;
   }
@@ -913,37 +913,37 @@ html[lang="ja"] .card .lb {
 /* Mobile / Touch: Respect motion3d.css §10 Compositing Guard (Zero Drag Flicker!)
    Uniform hard ink shadow + filter:none on img; focus via compositor-only opacity + vermilion accents */
 @media (pointer: coarse), (max-width: 700px) {
-  html[lang="ja"] .card,
-  html[lang="ja"] .card.on {
+  html[lang="ja"]:not([data-home-mode="room"]) .card,
+  html[lang="ja"]:not([data-home-mode="room"]) .card.on {
     box-shadow: 5px 5px 0 var(--mg-shadow) !important;
   }
-  html[lang="ja"] .card .portrait-img,
-  html[lang="ja"] .card.on .portrait-img {
+  html[lang="ja"]:not([data-home-mode="room"]) .card .portrait-img,
+  html[lang="ja"]:not([data-home-mode="room"]) .card.on .portrait-img {
     filter: none !important;
     transition: none !important;
     transform: none !important;
     will-change: auto !important;
   }
-  html[lang="ja"] .card .gr {
+  html[lang="ja"]:not([data-home-mode="room"]) .card .gr {
     transition: none !important;
     opacity: 0.65;
   }
-  html[lang="ja"] .card .dim {
+  html[lang="ja"]:not([data-home-mode="room"]) .card .dim {
     background: var(--mg-dim-scrim);
   }
-  html[lang="ja"] .card.on::after {
+  html[lang="ja"]:not([data-home-mode="room"]) .card.on::after {
     border-color: var(--mg-red);
     border-width: 2px;
   }
 }
 
 /* 5e. Collector’s Tankōbon Card Back (.cback for 3D Cardistry Deal & Flip) */
-html[lang="ja"] .cback {
+html[lang="ja"]:not([data-home-mode="room"]) .cback {
   background: var(--mg-red) !important;
   color: #fffdf8;
   box-shadow: inset 0 0 0 2px var(--mg-ink);
 }
-html[lang="ja"] .cback-inner {
+html[lang="ja"]:not([data-home-mode="room"]) .cback-inner {
   border-radius: 2px;
   border: 2.5px solid #111111;
   background:
@@ -953,7 +953,7 @@ html[lang="ja"] .cback-inner {
     inset 0 0 0 3px #fffdf8,
     inset 0 0 0 5px #111111;
 }
-html[lang="ja"] .cb-word {
+html[lang="ja"]:not([data-home-mode="room"]) .cb-word {
   font-family: "Dela Gothic One", "Noto Sans JP", sans-serif;
   font-style: normal;
   background: #111111;
@@ -964,7 +964,7 @@ html[lang="ja"] .cb-word {
 }
 
 /* 5f. Manga Speech Bubble Active Card Indicator (.mk) */
-html[lang="ja"] .mk {
+html[lang="ja"]:not([data-home-mode="room"]) .mk {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -980,10 +980,10 @@ html[lang="ja"] .mk {
   font-weight: 900;
   letter-spacing: 0.08em;
 }
-html[lang="ja"] .mk b {
+html[lang="ja"]:not([data-home-mode="room"]) .mk b {
   display: none;
 }
-html[lang="ja"] .mk::before {
+html[lang="ja"]:not([data-home-mode="room"]) .mk::before {
   content: "";
   position: absolute;
   top: -10px;
@@ -993,7 +993,7 @@ html[lang="ja"] .mk::before {
   border-right: 8px solid transparent;
   border-bottom: 10px solid var(--mg-ink);
 }
-html[lang="ja"] .mk::after {
+html[lang="ja"]:not([data-home-mode="room"]) .mk::after {
   content: "";
   position: absolute;
   top: -6.5px;
@@ -1003,13 +1003,13 @@ html[lang="ja"] .mk::after {
   border-right: 6px solid transparent;
   border-bottom: 8px solid var(--mg-paper-hi);
 }
-html[lang="ja"] .mg-ch-mk {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-ch-mk {
   color: var(--mg-red);
   font-weight: 900;
 }
 
 /* 5g. Bottom Reader Hint & Page Counter Marginalia */
-html[lang="ja"] .stage::after {
+html[lang="ja"]:not([data-home-mode="room"]) .stage::after {
   bottom: 26px;
   left: 50%;
   transform: translateX(-50%);
@@ -1025,7 +1025,7 @@ html[lang="ja"] .stage::after {
   opacity: 0.96;
   white-space: nowrap;
 }
-html[lang="ja"] .mg-page-num {
+html[lang="ja"]:not([data-home-mode="room"]) .mg-page-num {
   position: absolute;
   right: clamp(26px, 3.6vw, 40px);
   bottom: 27px;
@@ -1045,75 +1045,75 @@ html[lang="ja"] .mg-page-num {
    6. RESPONSIVE MOBILE, SHORT PORTRAIT, LANDSCAPE & COARSE POINTERS
    -------------------------------------------------------------------------- */
 @media (pointer: coarse) {
-  html[lang="ja"] .hd .lang-btn,
-  html[lang="ja"] .hd .theme-btn {
+  html[lang="ja"]:not([data-home-mode="room"]) .hd .lang-btn,
+  html[lang="ja"]:not([data-home-mode="room"]) .hd .theme-btn {
     min-height: 44px;
     min-width: 44px;
   }
 }
 
 @media (min-width: 701px) {
-  html[lang="ja"] .stage {
+  html[lang="ja"]:not([data-home-mode="room"]) .stage {
     min-height: 0 !important;
   }
 }
 
 @media (min-width: 701px) and (max-height: 780px) {
-  html[lang="ja"] .stage {
+  html[lang="ja"]:not([data-home-mode="room"]) .stage {
     --w: min(192px, 23vw);
   }
 }
 
 @media (max-width: 700px) {
-  html[lang="ja"] .mg-frame {
+  html[lang="ja"]:not([data-home-mode="room"]) .mg-frame {
     inset: 6px;
     border-width: 2px;
     box-shadow: none;
   }
-  html[lang="ja"] body .hd {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd {
     height: clamp(256px, 40svh, 344px) !important;
     padding: max(14px, calc(env(safe-area-inset-top, 0px) + 12px))
       max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)) !important;
   }
-  html[lang="ja"] body .hd .top-row {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .top-row {
     align-items: flex-start !important;
     gap: 8px !important;
   }
-  html[lang="ja"] body .hd .hi {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi {
     padding: 6px 9px 5px;
     border-width: 2px;
     box-shadow: 3px 3px 0 var(--mg-ui-shadow);
     max-width: 58vw;
   }
-  html[lang="ja"] body .hd .hi .hi-k {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi .hi-k {
     font-size: 7px !important;
     letter-spacing: 0.02em !important;
     white-space: nowrap;
   }
-  html[lang="ja"] body .hd .hi .hi-m {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi .hi-m {
     font-size: clamp(12.5px, 3.5vw, 17px) !important;
     line-height: 1.1 !important;
     white-space: nowrap;
   }
-  html[lang="ja"] body .hd .hi .clk {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi .clk {
     margin-top: 3px !important;
     padding-top: 3px;
     font-size: 8.5px !important;
     letter-spacing: 0.04em !important;
   }
-  html[lang="ja"] body .hd .lang-btn,
-  html[lang="ja"] body .hd .theme-btn {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .lang-btn,
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .theme-btn {
     border-radius: 3px !important;
     border: 2px solid var(--mg-ink) !important;
     background: var(--mg-paper-hi) !important;
     color: var(--mg-ink) !important;
     box-shadow: 2.5px 2.5px 0 var(--mg-ui-shadow) !important;
   }
-  html[lang="ja"] body .hd .mark {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .mark {
     height: 40px !important;
     width: 40px !important;
   }
-  html[lang="ja"] body .hd .block {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .block {
     top: 56% !important;
     height: clamp(82px, 13.5svh, 116px) !important;
     width: clamp(46px, 12.5vw, 58px) !important;
@@ -1121,57 +1121,57 @@ html[lang="ja"] .mg-page-num {
     border-width: 2.5px;
     padding-top: 4px;
   }
-  html[lang="ja"] body .hd .block::after {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .block::after {
     transform: translate(5px, 5px) !important;
     border-width: 2px !important;
   }
-  html[lang="ja"] .mg-hanko-txt {
+  html[lang="ja"]:not([data-home-mode="room"]) .mg-hanko-txt {
     font-size: 8.5px;
     letter-spacing: 0.1em;
     padding: 2px 2px;
     border-width: 1px;
   }
-  html[lang="ja"] body .hd .title {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .title {
     font-size: clamp(25px, 8.9vw, 44px) !important;
     padding-top: clamp(18px, 3.2svh, 32px) !important;
   }
-  html[lang="ja"] body .hd .title .t1 {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .title .t1 {
     -webkit-text-stroke: 2px var(--mg-ink);
     text-shadow:
       2px 2px 0 var(--mg-ink),
       4px 4px 0 var(--mg-ink) !important;
   }
-  html[lang="ja"][data-theme="dark"] body .hd .title .t1 {
+  html[lang="ja"]:not([data-home-mode="room"])[data-theme="dark"] body .hd .title .t1 {
     -webkit-text-stroke: 2px #f4efe4;
     text-shadow:
       2px 2px 0 #f4efe4,
       4px 4px 0 var(--mg-red) !important;
   }
   @media (prefers-color-scheme: dark) {
-    html[lang="ja"]:not([data-theme="light"]) body .hd .title .t1 {
+    html[lang="ja"]:not([data-home-mode="room"]):not([data-theme="light"]) body .hd .title .t1 {
       -webkit-text-stroke: 2px #f4efe4;
       text-shadow:
         2px 2px 0 #f4efe4,
         4px 4px 0 var(--mg-red) !important;
     }
   }
-  html[lang="ja"] body .hd .meta {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .meta {
     margin: 0 -8px !important;
     padding: 6px 10px 7px !important;
     border-top: 2px solid var(--mg-ink) !important;
     border-bottom: 2px solid var(--mg-ink) !important;
     gap: 3px !important;
   }
-  html[lang="ja"] body .hd .meta .meta-author {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .meta .meta-author {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
   }
-  html[lang="ja"] body .hd .meta .meta-name {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .meta .meta-name {
     font-size: clamp(17px, 4.6vw, 21px) !important;
   }
-  html[lang="ja"] body .hd .meta .meta-role {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .meta .meta-role {
     font-size: clamp(8px, 2.15vw, 9.5px) !important;
     letter-spacing: 0.04em !important;
     white-space: nowrap !important;
@@ -1179,11 +1179,11 @@ html[lang="ja"] .mg-page-num {
     text-overflow: ellipsis;
     max-width: 100%;
   }
-  html[lang="ja"] .lang-menu {
+  html[lang="ja"]:not([data-home-mode="room"]) .lang-menu {
     border-radius: 4px !important;
     box-shadow: 5px 5px 0 var(--mg-ui-shadow) !important;
   }
-  html[lang="ja"] body .stage::after {
+  html[lang="ja"]:not([data-home-mode="room"]) body .stage::after {
     left: 50% !important;
     transform: translateX(-50%) !important;
     bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px)) !important;
@@ -1194,49 +1194,49 @@ html[lang="ja"] .mg-page-num {
     padding: 4px 12px !important;
     font-size: 9.5px !important;
   }
-  html[lang="ja"] .mg-page-num {
+  html[lang="ja"]:not([data-home-mode="room"]) .mg-page-num {
     display: none;
   }
-  html[lang="ja"] .card .lb {
+  html[lang="ja"]:not([data-home-mode="room"]) .card .lb {
     padding: 3px 8px;
     font-size: max(11px, calc(var(--w) * 0.068)) !important;
   }
 }
 
 @media (max-width: 400px) {
-  html[lang="ja"] body .hd .hi .hi-k::before {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi .hi-k::before {
     display: none;
   }
 }
 
 @media (max-width: 700px) and (max-height: 740px) and (orientation: portrait) {
-  html[lang="ja"] body .hd {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd {
     height: clamp(242px, 39svh, 278px) !important;
   }
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
-  html[lang="ja"] .mg-frame {
+  html[lang="ja"]:not([data-home-mode="room"]) .mg-frame {
     inset: 4px;
     border-width: 2px;
     box-shadow: none;
   }
-  html[lang="ja"] body .hd {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd {
     height: clamp(124px, 36svh, 144px) !important;
     padding: max(6px, env(safe-area-inset-top, 0px)) 16px 0 !important;
   }
-  html[lang="ja"] body .hd .hi {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi {
     padding: 3px 8px;
     box-shadow: 2px 2px 0 var(--mg-ui-shadow);
   }
-  html[lang="ja"] body .hd .hi .hi-k,
-  html[lang="ja"] body .hd .hi .clk {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi .hi-k,
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi .clk {
     display: none !important;
   }
-  html[lang="ja"] body .hd .hi .hi-m {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .hi .hi-m {
     font-size: 14px !important;
   }
-  html[lang="ja"] body .hd .block {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .block {
     top: 50% !important;
     bottom: auto !important;
     transform: translate(-50%, -50%) !important;
@@ -1245,17 +1245,17 @@ html[lang="ja"] .mg-page-num {
     border-width: 2px;
     padding-top: 0;
   }
-  html[lang="ja"] body .hd .meta {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .meta {
     margin: 0 -10px !important;
     padding: 3px 10px !important;
     border-top-width: 2px !important;
     border-bottom-width: 2px !important;
   }
-  html[lang="ja"] .mg-hanko-txt,
-  html[lang="ja"] .mg-page-num {
+  html[lang="ja"]:not([data-home-mode="room"]) .mg-hanko-txt,
+  html[lang="ja"]:not([data-home-mode="room"]) .mg-page-num {
     display: none;
   }
-  html[lang="ja"] body .hd .title .t1 {
+  html[lang="ja"]:not([data-home-mode="room"]) body .hd .title .t1 {
     font-size: clamp(24px, 6.2vw, 38px) !important;
     -webkit-text-stroke: 2px var(--mg-ink);
   }
@@ -1265,20 +1265,20 @@ html[lang="ja"] .mg-page-num {
    7. REDUCED MOTION ACCESSIBILITY
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  html[lang="ja"] .mg-speedlines {
+  html[lang="ja"]:not([data-home-mode="room"]) .mg-speedlines {
     transition: none !important;
     transform: none !important;
   }
-  html[lang="ja"] #buddy .mg-sfx,
-  html[lang="ja"] #buddy .mg-sfx.on {
+  html[lang="ja"]:not([data-home-mode="room"]) #buddy .mg-sfx,
+  html[lang="ja"]:not([data-home-mode="room"]) #buddy .mg-sfx.on {
     display: none !important;
     animation: none !important;
   }
-  html[lang="ja"] .hd .lang-btn,
-  html[lang="ja"] .hd .theme-btn,
-  html[lang="ja"] .hd .arr,
-  html[lang="ja"] .card .gr,
-  html[lang="ja"] .card .portrait-img {
+  html[lang="ja"]:not([data-home-mode="room"]) .hd .lang-btn,
+  html[lang="ja"]:not([data-home-mode="room"]) .hd .theme-btn,
+  html[lang="ja"]:not([data-home-mode="room"]) .hd .arr,
+  html[lang="ja"]:not([data-home-mode="room"]) .card .gr,
+  html[lang="ja"]:not([data-home-mode="room"]) .card .portrait-img {
     transition: none !important;
   }
 }

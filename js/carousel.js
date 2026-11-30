@@ -403,6 +403,10 @@
   }
   function entrStart() {
     if (!E.on || E.raf) return;
+    if (document.documentElement.dataset.homeMode === "room") {
+      entrEnd();
+      return;
+    }
     E.t0 = performance.now();
     E.t = 0;
     E.landed = false;
