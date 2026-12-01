@@ -18,15 +18,7 @@
   var COVER_STEP = 129; // 120px cover + 9px gap
   var TOTAL_SPINES = 44;
 
-  var WEEKDAYS = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ];
+  var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var MONTHS = [
     "January",
     "February",
@@ -344,10 +336,13 @@
       if (immediate) {
         clearPlaybackNodes();
       } else {
-        stopCleanupTimeout = setTimeout(function () {
-          stopCleanupTimeout = 0;
-          clearPlaybackNodes();
-        }, Math.round(fadeSec * 1000) + 30);
+        stopCleanupTimeout = setTimeout(
+          function () {
+            stopCleanupTimeout = 0;
+            clearPlaybackNodes();
+          },
+          Math.round(fadeSec * 1000) + 30
+        );
       }
     }
 
@@ -775,11 +770,7 @@
           state.windowStart
         );
       } else {
-        state.windowStart = clamp(
-          state.windowStart,
-          0,
-          Math.max(0, TOTAL_SPINES - L.visibleCount)
-        );
+        state.windowStart = clamp(state.windowStart, 0, Math.max(0, TOTAL_SPINES - L.visibleCount));
       }
       applyShelfWindow();
       updateCoverRow(0);
@@ -854,11 +845,7 @@
       stopPlayback(false);
 
       // Synchronously ensure target spine is inside visible shelf window
-      state.windowStart = computeWindowStart(
-        state.layout.visibleCount,
-        target,
-        state.windowStart
-      );
+      state.windowStart = computeWindowStart(state.layout.visibleCount, target, state.windowStart);
       applyShelfWindow();
 
       state.pulledIdx = target;

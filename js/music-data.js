@@ -133,11 +133,21 @@
 
   var PLAIN_RAW = [
     { title: "Harbour Lights", artist: "Tessa Quill", color: "#3d6b8e", firstTrack: "Breakwater" },
-    { title: "Paper Planets", artist: "Moss & Ivory", color: "#8a9a5b", firstTrack: "Orchard Orbit" },
+    {
+      title: "Paper Planets",
+      artist: "Moss & Ivory",
+      color: "#8a9a5b",
+      firstTrack: "Orchard Orbit",
+    },
     { title: "Good Static", artist: "Rue Calder", color: "#e08a2e", firstTrack: "Warm Bias" },
     { title: "Lowlands", artist: "The Fennel Club", color: "#5c4a3d", firstTrack: "Peat Smoke" },
     { title: "Undertow", artist: "Mira Sol", color: "#1f4e5f", firstTrack: "Deep Shelf" },
-    { title: "Golden Hour Tapes", artist: "Bo Lindqvist", color: "#d9a441", firstTrack: "Reel Four" },
+    {
+      title: "Golden Hour Tapes",
+      artist: "Bo Lindqvist",
+      color: "#d9a441",
+      firstTrack: "Reel Four",
+    },
     { title: "After the Parade", artist: "June Okafor", color: "#b23a48", firstTrack: "Confetti" },
     { title: "Small Engines", artist: "Pilot Year", color: "#6c757d", firstTrack: "Idle Hum" },
     { title: "Velvet Static", artist: "Anouk Vey", color: "#6a3d9a", firstTrack: "Plush Signal" },
@@ -149,7 +159,12 @@
     { title: "Night Buses", artist: "Tom Ferrant", color: "#14213d", firstTrack: "Last Stop" },
     { title: "Green Room", artist: "Sunday Static", color: "#2a9d8f", firstTrack: "Before Cue" },
     { title: "Loose Change", artist: "Petra Vale", color: "#9c6644", firstTrack: "Copper Coins" },
-    { title: "Halfway Houses", artist: "The Quiet Sea", color: "#577590", firstTrack: "Midchannel" },
+    {
+      title: "Halfway Houses",
+      artist: "The Quiet Sea",
+      color: "#577590",
+      firstTrack: "Midchannel",
+    },
     { title: "Tangerine Sky", artist: "Lola Beck", color: "#f3722c", firstTrack: "Citrus Dusk" },
     { title: "Open Windows", artist: "Arlo Senn", color: "#a7c957", firstTrack: "Crossbreeze" },
     { title: "Minor Planets", artist: "Odd Numbers", color: "#4a4e69", firstTrack: "Ceres Drift" },
@@ -169,7 +184,9 @@
   var GRADES = ["VG+", "NM", "VG", "M"];
 
   function parseHex(hex) {
-    var h = String(hex || "#17181c").replace("#", "").trim();
+    var h = String(hex || "#17181c")
+      .replace("#", "")
+      .trim();
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
     var n = parseInt(h, 16);
     if (isNaN(n)) return [23, 24, 28];

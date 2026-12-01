@@ -12,7 +12,6 @@
   // Plain data URI: works everywhere (sandboxed previews, file://, any host) with no extra request
   var STORY_PHOTO = "assets/images/story-portrait.webp";
   var MUSIC_PHOTO = "assets/images/music-portrait.webp";
-  var MUSIC_CUT = "assets/images/music-cut.webp";
   var PHOTO = "assets/images/profile-portrait.webp";
   var photoPre = new Image();
   photoPre.src = PHOTO; // decode early so opening the card never waits on it
@@ -905,12 +904,10 @@
         "</div>",
     ],
 
-    // 1: Music -- Studio Synth + MP3 Turntable
+    // 1: Music — Record Wall (Full-Viewport Living-Room Wall & 44-Spine Vinyl Shelf)
     [
-      '<i class="mg"></i><svg class="mw" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mwl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e0463a" stop-opacity="0"/><stop offset=".25" stop-color="#e0463a" stop-opacity=".9"/><stop offset=".75" stop-color="#e0463a" stop-opacity=".55"/><stop offset="1" stop-color="#e0463a" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#mwl)" vector-effect="non-scaling-stroke"><path class="ln" style="--i:0;opacity:0.35" stroke-width="1.6" d="M1250 600 C 1020 570, 860 550, 640 500 S 240 290, -60 330"/><path class="ln" style="--i:1;opacity:0.47" stroke-width="1" d="M1250 609 C 1020 579, 860 570, 640 520 S 240 324, -60 364"/><path class="ln" style="--i:2;opacity:0.59" stroke-width="1" d="M1250 618 C 1020 588, 860 590, 640 540 S 240 358, -60 398"/><path class="ln" style="--i:3;opacity:0.71" stroke-width="1.6" d="M1250 627 C 1020 597, 860 610, 640 560 S 240 392, -60 432"/><path class="ln" style="--i:4;opacity:0.35" stroke-width="1" d="M1250 636 C 1020 606, 860 630, 640 580 S 240 426, -60 466"/><path class="ln" style="--i:5;opacity:0.47" stroke-width="1" d="M1250 645 C 1020 615, 860 650, 640 600 S 240 460, -60 500"/><path class="ln" style="--i:6;opacity:0.59" stroke-width="1.6" d="M1250 654 C 1020 624, 860 670, 640 620 S 240 494, -60 534"/><path class="ln" style="--i:7;opacity:0.71" stroke-width="1" d="M1250 663 C 1020 633, 860 690, 640 640 S 240 528, -60 568"/><path class="ln" style="--i:8;opacity:0.35" stroke-width="1" d="M1250 672 C 1020 642, 860 710, 640 660 S 240 562, -60 602"/><path class="ln" style="--i:9;opacity:0.47" stroke-width="1.6" d="M1250 681 C 1020 651, 860 730, 640 680 S 240 596, -60 636"/><path class="ln" style="--i:10;opacity:0.59" stroke-width="1" d="M1250 690 C 1020 660, 860 750, 640 700 S 240 630, -60 670"/><path class="ln" style="--i:11;opacity:0.71" stroke-width="1" d="M1250 699 C 1020 669, 860 770, 640 720 S 240 664, -60 704"/><path class="ln" style="--i:12;opacity:0.35" stroke-width="1.6" d="M1250 708 C 1020 678, 860 790, 640 740 S 240 698, -60 738"/><path class="ln" style="--i:13;opacity:0.47" stroke-width="1" d="M1250 717 C 1020 687, 860 810, 640 760 S 240 732, -60 772"/></g></svg><i class="mn"></i><i class="dim"></i><span class="ghost" id="ghost" aria-hidden="true"></span><img class="cut" src="' +
-        MUSIC_CUT +
-        '" alt="M. Zikri bermain gitar"><i class="lamp"></i><i class="sweep"></i><canvas class="dust" aria-hidden="true"></canvas>',
-      '<div class="me-top"><span class="me-k">Playlist · 06 lagu</span></div><h2 class="pt">Lagi sering<br><em>kuputar.</em></h2><p class="pl-sub">Enam lagu yang lagi nempel di kepala.</p><ol class="pl" id="plist"></ol>',
+      "",
+      '<div class="rw-host" data-i18n-own="1" dir="ltr" role="region" aria-label="Record Wall"></div>',
     ],
 
     // 2: About (Zikri) — Haldoren-style "Laptop Dive" One-Screen Portfolio Hero
@@ -2080,6 +2077,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
+      if (cur === 1 && window.__zkMusicEscape && window.__zkMusicEscape()) return;
       if (cur === 2 && window.__zkMeExitHome) {
         window.__zkMeExitHome();
         return;
@@ -2103,7 +2101,7 @@
 
   document.addEventListener("keydown", function (e) {
     if (cur >= 0) {
-      if (cur === 2 || cur === 5 || cur === 7 || cur === 8 || cur === 9) return; // Halaman Me, Proyek Depot, Fashion, Dream House & Food menangani navigasi sendiri
+      if (cur === 1 || cur === 2 || cur === 5 || cur === 7 || cur === 8 || cur === 9) return; // Halaman Music, Me, Proyek Depot, Fashion, Dream House & Food menangani navigasi sendiri
       if (e.key === "ArrowLeft") switchPage(-1);
       if (e.key === "ArrowRight") switchPage(1);
       return;
@@ -2546,7 +2544,7 @@
   if (!pg) return;
   var touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)");
   var BLOCK =
-    '.me-dive,.dp-stage,.dp-modal,.dh-stage,.dh-drawer,.ge-drawer,.ge-float-card,.ge-fp-modal,.ge-dpad,.fd-stage,runway-section,.rw,.rw-sheet-host,#rw-bag-dialog,.rw-site-header,.gstage,.lbx,[class*="rail"],.sk-panel,.sk-card,.sk-orbit,.sk-stage,.sk-ic,.sk-cats,dialog,input,textarea,select,button,a';
+    '.rw-host,.me-dive,.dp-stage,.dp-modal,.dh-stage,.dh-drawer,.ge-drawer,.ge-float-card,.ge-fp-modal,.ge-dpad,.fd-stage,runway-section,.rw,.rw-sheet-host,#rw-bag-dialog,.rw-site-header,.gstage,.lbx,[class*="rail"],.sk-panel,.sk-card,.sk-orbit,.sk-stage,.sk-ic,.sk-cats,dialog,input,textarea,select,button,a';
   var x0 = 0,
     y0 = 0,
     t0 = 0,
