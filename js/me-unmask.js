@@ -283,9 +283,7 @@
     var root = pgb.querySelector(".me-unmask");
     if (!root) return function () {};
 
-    var RM = !!(
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+    var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var alive = true;
     var timers = [];
     var cleanups = [];
@@ -926,9 +924,12 @@
         // T + 360 + i*55ms: HUD & chrome settle in exact order
         rvOrder.forEach(function (el, idx) {
           if (!el) return;
-          later(function () {
-            el.classList.add("is-in");
-          }, 360 + idx * 55);
+          later(
+            function () {
+              el.classList.add("is-in");
+            },
+            360 + idx * 55
+          );
         });
 
         // T + 440ms: solid wordmark appears
@@ -1000,7 +1001,11 @@
        Event Bindings
        ====================================================================== */
     bind(root, "pointerdown", function (e) {
-      if (e.target && e.target.closest && e.target.closest(".mu-logo, .mu-nav, .mu-spec, .mu-tag, .mu-sr-pieces")) {
+      if (
+        e.target &&
+        e.target.closest &&
+        e.target.closest(".mu-logo, .mu-nav, .mu-spec, .mu-tag, .mu-sr-pieces")
+      ) {
         return;
       }
       var pType = e.pointerType || "mouse";

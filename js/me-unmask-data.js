@@ -188,7 +188,8 @@
     id: {
       dir: "ltr",
       regionAria: "Profil M. Zikri Al-Bukhori — Unmask Trail Hero",
-      imgAlt: "M. Zikri Al-Bukhori mengenakan jaket hoodie techwear, visor gelap, masker wajah, dan tas sling hitam",
+      imgAlt:
+        "M. Zikri Al-Bukhori mengenakan jaket hoodie techwear, visor gelap, masker wajah, dan tas sling hitam",
       logoAria: "Kembali ke beranda Zikri",
       navAria: "Navigasi bagian portofolio",
       piecesNavAria: "Daftar bagian profil interaktif",
@@ -218,11 +219,7 @@
         },
         mask: {
           title: "IDENTITAS",
-          specs: [
-            "M. Zikri Al-Bukhori",
-            "Medan, Sumatera Utara",
-            "SMK Swasta Mandiri · RPL",
-          ],
+          specs: ["M. Zikri Al-Bukhori", "Medan, Sumatera Utara", "SMK Swasta Mandiri · RPL"],
         },
         hood: {
           title: "POLA PIKIR",
@@ -253,7 +250,8 @@
     en: {
       dir: "ltr",
       regionAria: "M. Zikri Al-Bukhori Profile — Unmask Trail Hero",
-      imgAlt: "M. Zikri Al-Bukhori in a hooded technical rain shell, smoked visor, face mask, and black sling bag",
+      imgAlt:
+        "M. Zikri Al-Bukhori in a hooded technical rain shell, smoked visor, face mask, and black sling bag",
       logoAria: "Back to Zikri home",
       navAria: "Portfolio sections navigation",
       piecesNavAria: "Interactive profile hotspot list",
@@ -340,27 +338,15 @@
       pieces: {
         visor: {
           title: "视觉敏锐度",
-          specs: [
-            "现代界面与 UI 设计系统",
-            "杂志级排版与动效编排",
-            "像素级视觉质感打磨",
-          ],
+          specs: ["现代界面与 UI 设计系统", "杂志级排版与动效编排", "像素级视觉质感打磨"],
         },
         mask: {
           title: "个人身份",
-          specs: [
-            "M. Zikri Al-Bukhori",
-            "印尼北苏门答腊 · 棉兰",
-            "SMK Swasta Mandiri · 软件工程",
-          ],
+          specs: ["M. Zikri Al-Bukhori", "印尼北苏门答腊 · 棉兰", "SMK Swasta Mandiri · 软件工程"],
         },
         hood: {
           title: "工程思维",
-          specs: [
-            "语义清晰的高性能代码",
-            "320px 至 2560px 全屏响应",
-            "专注细节的极致落地",
-          ],
+          specs: ["语义清晰的高性能代码", "320px 至 2560px 全屏响应", "专注细节的极致落地"],
         },
         sling: {
           title: "日常技术栈",
@@ -372,18 +358,15 @@
         },
         shell: {
           title: "当前角色",
-          specs: [
-            "前端开发与 UI 设计师",
-            "DigitalCODE 实习工程师",
-            "开放自由职业与创意合作",
-          ],
+          specs: ["前端开发与 UI 设计师", "DigitalCODE 实习工程师", "开放自由职业与创意合作"],
         },
       },
     },
     es: {
       dir: "ltr",
       regionAria: "Perfil de M. Zikri Al-Bukhori — Héroe Interactivo",
-      imgAlt: "M. Zikri Al-Bukhori con chaqueta técnica con capucha, visor ahumado, máscara facial y bandolera negra",
+      imgAlt:
+        "M. Zikri Al-Bukhori con chaqueta técnica con capucha, visor ahumado, máscara facial y bandolera negra",
       logoAria: "Volver al inicio",
       navAria: "Navegación del portafolio",
       piecesNavAria: "Puntos interactivos del perfil",
@@ -513,7 +496,8 @@
     fr: {
       dir: "ltr",
       regionAria: "Profil de M. Zikri Al-Bukhori — Héros Interactif",
-      imgAlt: "M. Zikri Al-Bukhori en veste technique à capuche, visière fumée, masque facial et sacoche noire",
+      imgAlt:
+        "M. Zikri Al-Bukhori en veste technique à capuche, visière fumée, masque facial et sacoche noire",
       logoAria: "Retour à l’accueil",
       navAria: "Navigation du portfolio",
       piecesNavAria: "Zones interactives du profil",
@@ -578,7 +562,8 @@
     ja: {
       dir: "ltr",
       regionAria: "M. Zikri Al-Bukhori プロフィール — アンマスクヒーロー",
-      imgAlt: "フード付きテックジャケット、スモークバイザー、フェイスマスク、黒のスリングバッグを着用した M. Zikri Al-Bukhori",
+      imgAlt:
+        "フード付きテックジャケット、スモークバイザー、フェイスマスク、黒のスリングバッグを着用した M. Zikri Al-Bukhori",
       logoAria: "ホームに戻る",
       navAria: "ポートフォリオナビゲーション",
       piecesNavAria: "プロフィールインタラクティブ項目",
@@ -643,7 +628,8 @@
     ko: {
       dir: "ltr",
       regionAria: "M. Zikri Al-Bukhori 프로필 — 언마스크 트레일 히어로",
-      imgAlt: "후드 테크 재킷, 스모크 바이저, 페이스 마스크, 블랙 슬링백을 착용한 M. Zikri Al-Bukhori",
+      imgAlt:
+        "후드 테크 재킷, 스모크 바이저, 페이스 마스크, 블랙 슬링백을 착용한 M. Zikri Al-Bukhori",
       logoAria: "홈으로 돌아가기",
       navAria: "포트폴리오 내비게이션",
       piecesNavAria: "인터랙티브 프로필 항목",

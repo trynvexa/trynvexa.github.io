@@ -910,161 +910,29 @@
       '<div class="rw-host" data-i18n-own="1" dir="ltr" role="region" aria-label="Record Wall"></div>',
     ],
 
-    // 2: About (Zikri) — Haldoren-style "Laptop Dive" One-Screen Portfolio Hero
+    // 2: About (Zikri) — Unmask Trail Hero (pre-renders #muLd curtain for zero flash on open)
     [
       "",
-      '<div class="me-dive md-js" data-i18n-own="1" role="region" aria-label="Profil M. Zikri Al-Bukhori — Studio &amp; Portfolio">' +
-        '<div class="md-stage">' +
-        '<div class="md-frame d-fade">' +
-        '<img class="md-plate md-masked" src="assets/images/me-studio-plate.webp" alt="" draggable="false" decoding="async">' +
-        '<div class="md-studio-glow" aria-hidden="true"></div>' +
-        '<svg class="md-wm md-pre" viewBox="0 0 1440 295" preserveAspectRatio="none" aria-hidden="true">' +
-        "<defs>" +
-        '<linearGradient id="mdWmGrad" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#ffffff" stop-opacity="1"/>' +
-        '<stop offset="0.5" stop-color="#f1f5f3" stop-opacity="0.9"/>' +
-        '<stop offset="1" stop-color="#d7e6de" stop-opacity="0.28"/>' +
-        "</linearGradient>" +
-        "</defs>" +
-        '<text x="14" y="250" textLength="1412" lengthAdjust="spacingAndGlyphs" fill="url(#mdWmGrad)">ZIKRI</text>' +
-        "</svg>" +
-        '<div class="md-cut-wrap md-pre">' +
-        '<img class="md-cut" src="assets/images/gallery-hero.webp" alt="M. Zikri Al-Bukhori" draggable="false" decoding="async">' +
+      '<div class="me-unmask" data-i18n-own="1" dir="ltr" role="region" aria-label="Profil M. Zikri Al-Bukhori — Unmask Trail Hero">' +
+        '<div class="mu-ld" id="muLd" aria-hidden="true">' +
+        '<div class="mu-strip" style="--i:0;--dir:-104%;transition-delay:18ms"></div>' +
+        '<div class="mu-strip" style="--i:1;--dir:104%;transition-delay:94ms"></div>' +
+        '<div class="mu-strip" style="--i:2;--dir:-104%;transition-delay:42ms"></div>' +
+        '<div class="mu-strip" style="--i:3;--dir:104%;transition-delay:136ms"></div>' +
+        '<div class="mu-strip" style="--i:4;--dir:-104%;transition-delay:8ms"></div>' +
+        '<div class="mu-strip" style="--i:5;--dir:104%;transition-delay:162ms"></div>' +
+        '<div class="mu-strip" style="--i:6;--dir:-104%;transition-delay:66ms"></div>' +
+        '<div class="mu-strip" style="--i:7;--dir:104%;transition-delay:118ms"></div>' +
+        '<div class="mu-strip" style="--i:8;--dir:-104%;transition-delay:30ms"></div>' +
+        '<div class="mu-strip" style="--i:9;--dir:104%;transition-delay:148ms"></div>' +
+        '<div class="mu-ld-word">' +
+        '<span class="mu-ld-ch is-first" data-ch="Z" style="--d:40ms">Z</span>' +
+        '<span class="mu-ld-ch" data-ch="I" style="--d:110ms">I</span>' +
+        '<span class="mu-ld-ch" data-ch="K" style="--d:180ms">K</span>' +
+        '<span class="mu-ld-ch" data-ch="R" style="--d:250ms">R</span>' +
+        '<span class="mu-ld-ch" data-ch="I" style="--d:320ms">I</span>' +
         "</div>" +
-        '<div class="md-badge md-pre">' +
-        '<svg class="md-badge-art" viewBox="0 0 582 1030" fill="none" aria-hidden="true">' +
-        "<defs>" +
-        '<linearGradient id="mdStrapL" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0%" stop-color="#d9e0dd"/>' +
-        '<stop offset="30%" stop-color="#f7faf8"/>' +
-        '<stop offset="70%" stop-color="#eef3f0"/>' +
-        '<stop offset="100%" stop-color="#c6d0cc"/>' +
-        "</linearGradient>" +
-        '<linearGradient id="mdStrapR" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0%" stop-color="#c4ceca"/>' +
-        '<stop offset="45%" stop-color="#f2f6f4"/>' +
-        '<stop offset="100%" stop-color="#d2dad6"/>' +
-        "</linearGradient>" +
-        '<linearGradient id="mdMetal" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0%" stop-color="#f4f8f6"/>' +
-        '<stop offset="35%" stop-color="#b4bfba"/>' +
-        '<stop offset="68%" stop-color="#707a76"/>' +
-        '<stop offset="100%" stop-color="#dbe3df"/>' +
-        "</linearGradient>" +
-        '<filter id="mdBadgeSh" x="-15%" y="-8%" width="130%" height="120%">' +
-        '<feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#04180f" flood-opacity="0.46"/>' +
-        "</filter>" +
-        "</defs>" +
-        '<g filter="url(#mdBadgeSh)">' +
-        '<polygon points="222,0 264,0 294,370 262,370" fill="url(#mdStrapL)"/>' +
-        '<polygon points="354,0 312,0 286,370 318,370" fill="url(#mdStrapR)"/>' +
-        '<rect x="256" y="346" width="68" height="28" rx="6" fill="url(#mdMetal)" stroke="#5b6561" stroke-width="1.5"/>' +
-        '<circle cx="290" cy="390" r="16" fill="none" stroke="url(#mdMetal)" stroke-width="7"/>' +
-        '<path d="M278 400 L302 400 L306 436 C306 446 298 452 290 452 C282 452 274 446 274 436 Z" fill="url(#mdMetal)" stroke="#5c6662" stroke-width="1.5"/>' +
-        '<rect x="283" y="446" width="14" height="36" rx="7" fill="url(#mdMetal)" stroke="#5c6662" stroke-width="1.4"/>' +
-        '<rect x="152" y="468" width="278" height="484" rx="18" fill="rgba(232,244,238,0.18)" stroke="rgba(255,255,255,0.46)" stroke-width="2.5"/>' +
-        '<rect x="160" y="476" width="262" height="468" rx="13" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>' +
-        '<rect x="248" y="492" width="84" height="16" rx="8" fill="#0d3726" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>' +
-        '<circle cx="192" cy="500" r="5" fill="#0d3726" opacity="0.55"/>' +
-        '<circle cx="388" cy="500" r="5" fill="#0d3726" opacity="0.55"/>' +
-        "</g>" +
-        "</svg>" +
-        '<img class="md-badge-img" alt="" draggable="false" decoding="async">' +
-        '<div class="md-card">' +
-        "<h4>DESIGNER<br>CARD</h4>" +
-        '<span class="md-yr">2026</span>' +
-        '<div class="md-role">FRONT-END // UI DESIGNER</div>' +
-        '<div class="md-ph" aria-hidden="true"></div>' +
-        '<div class="md-row"><span>NAME</span><b>M. ZIKRI</b></div>' +
-        '<div class="md-row"><span>FOCUS</span><b>FRONT-END &amp; UI</b></div>' +
-        '<div class="md-row"><span>WORK</span><b>PKL DIGITALCODE</b></div>' +
-        '<div class="md-row"><span>WEB</span><b>TRYNVEXA.GITHUB.IO</b></div>' +
-        "</div>" +
-        '<div class="md-card-glare" aria-hidden="true"></div>' +
-        '<div class="md-hit" aria-hidden="true"></div>' +
-        "</div>" +
-        '<div class="md-script md-pre" aria-hidden="true">front-end &amp; ui</div>' +
-        '<video class="md-trans md-masked" muted playsinline preload="auto" aria-hidden="true"></video>' +
-        '<video class="md-trans-rev md-masked" muted playsinline preload="auto" aria-hidden="true"></video>' +
-        '<img class="md-caseplate md-masked" alt="" draggable="false" decoding="async" aria-hidden="true">' +
-        '<div class="md-laptop-rig md-pre">' +
-        '<div class="md-laptop-shell" aria-hidden="true">' +
-        '<div class="md-laptop-shadow"></div>' +
-        '<div class="md-lid"><div class="md-lid-glint"></div></div>' +
-        '<div class="md-hinge"></div>' +
-        '<div class="md-deck"></div>' +
-        "</div>" +
-        '<div class="md-screen">' +
-        '<div class="md-screen-inner">' +
-        '<div class="md-screen-idle" aria-hidden="true">' +
-        '<div class="md-idle-top"><div class="md-idle-dots"><i></i><i></i><i></i></div><span>STUDIO // 2026</span></div>' +
-        '<div class="md-idle-mid"><span>dive into</span>ZIKRI WORK</div>' +
-        '<div class="md-idle-foot"><span>MEDAN &bull; WIB</span><span>04 CASES &rarr;</span></div>' +
-        "</div>" +
-        '<div class="md-slide" data-case="0">' +
-        '<div class="md-reel"><img src="assets/images/project-mono.webp" alt="Mono Living — Hunian Modular" draggable="false" decoding="async"></div>' +
-        '<div class="md-reel-dock"><span class="md-reel-url"><i></i>v0-mono-ecommerce.vercel.app</span><a class="md-reel-live" href="https://v0-mono-ecommerce.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo &#8599;</a></div>' +
-        "</div>" +
-        '<div class="md-slide" data-case="1">' +
-        '<div class="md-reel"><img src="assets/images/project-gigi.webp" alt="GiGi Energy — Minuman Energi" loading="lazy" draggable="false" decoding="async"></div>' +
-        '<div class="md-reel-dock"><span class="md-reel-url"><i></i>gigi-energy.vercel.app</span><a class="md-reel-live" href="https://modern-gen-z-energy-drink-landi-six-eta.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo &#8599;</a></div>' +
-        "</div>" +
-        '<div class="md-slide" data-case="2">' +
-        '<div class="md-reel"><img src="assets/images/project-compute.webp" alt="Compute AI — Platform Agen AI" loading="lazy" draggable="false" decoding="async"></div>' +
-        '<div class="md-reel-dock"><span class="md-reel-url"><i></i>compute-ai.vercel.app</span><a class="md-reel-live" href="https://compute-the-platform-to-build-psi-tan.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo &#8599;</a></div>' +
-        "</div>" +
-        '<div class="md-slide" data-case="3">' +
-        '<div class="md-reel"><img src="assets/images/project-sweet.jpg" alt="Sweet Heaven — Toko Kue Artisan" loading="lazy" draggable="false" decoding="async"></div>' +
-        '<div class="md-reel-dock"><span class="md-reel-url"><i></i>trynvexa.github.io/toko-kue</span><a class="md-reel-live" href="https://trynvexa.github.io/toko-kue/" target="_blank" rel="noopener noreferrer">Live Demo &#8599;</a></div>' +
-        "</div>" +
-        '<div class="md-flash" aria-hidden="true"></div>' +
-        "</div>" +
-        "</div>" +
-        '<button type="button" class="md-laptop-hero-hit" aria-label="Masuk ke layar laptop untuk melihat profil dan karya"></button>' +
-        "</div>" +
-        "</div>" +
-        "</div>" +
-        '<div class="md-ui">' +
-        '<button type="button" class="md-tag t1 md-pre">&larr; beranda</button>' +
-        '<button type="button" class="md-tag t2 md-pre">portfolio</button>' +
-        '<button type="button" class="md-tag t3 md-pre">proyek</button>' +
-        '<button type="button" class="md-tag t4 md-pre">kontak</button>' +
-        '<button type="button" class="md-logo" aria-label="Kembali ke studio">ZIKRI</button>' +
-        '<svg class="md-m-wm md-m-only md-pre" viewBox="0 0 1440 310" aria-hidden="true">' +
-        "<defs>" +
-        '<linearGradient id="mdWmGradM" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#ffffff" stop-opacity="1"/>' +
-        '<stop offset="0.5" stop-color="#f1f5f3" stop-opacity="0.9"/>' +
-        '<stop offset="1" stop-color="#d7e6de" stop-opacity="0.3"/>' +
-        "</linearGradient>" +
-        "</defs>" +
-        '<text x="10" y="266" textLength="1420" lengthAdjust="spacingAndGlyphs" fill="url(#mdWmGradM)">ZIKRI</text>' +
-        "</svg>" +
-        '<div class="md-m-script md-m-only md-pre" aria-hidden="true">front-end &amp; ui</div>' +
-        '<div class="md-m-badge md-m-only" aria-hidden="true"></div>' +
-        '<button type="button" class="md-hint md-pre"><i class="md-hint-line" aria-hidden="true"></i><span>scroll ke dalam karya</span></button>' +
-        '<aside class="md-ticket" aria-live="polite">' +
-        '<i class="md-hole tl" aria-hidden="true"></i>' +
-        '<i class="md-hole tr" aria-hidden="true"></i>' +
-        '<i class="md-hole bl" aria-hidden="true"></i>' +
-        '<i class="md-hole br" aria-hidden="true"></i>' +
-        "<h2>MONO LIVING</h2>" +
-        '<div class="md-rows"><div>MODULAR HOUSING</div><div>FRONT-END &amp; UI</div><div>2026</div></div>' +
-        "</aside>" +
-        '<div class="md-desc">' +
-        '<div class="md-k">// mono living</div>' +
-        "<p>&mdash; landing page hunian modular dengan tipografi raksasa yang ditimpa arsitektur baja di tepi air.</p>" +
-        '<div class="md-num">01 / 04</div>' +
-        '<a class="md-desc-live" href="https://v0-mono-ecommerce.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo &#8599;</a>' +
-        "</div>" +
-        '<button type="button" class="md-nav-case prev dim" aria-label="Slide sebelumnya">' +
-        '<span class="md-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>' +
-        '<span class="md-lbl">slide <br>sebelumnya</span>' +
-        "</button>" +
-        '<button type="button" class="md-nav-case next" aria-label="Slide berikutnya">' +
-        '<span class="md-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
-        '<span class="md-lbl">slide <br>berikutnya</span>' +
-        "</button>" +
+        '<div class="mu-ld-bar"></div>' +
         "</div>" +
         "</div>",
     ],
@@ -2545,7 +2413,7 @@
   if (!pg) return;
   var touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)");
   var BLOCK =
-    '.rw-host,.me-dive,.dp-stage,.dp-modal,.dh-stage,.dh-drawer,.ge-drawer,.ge-float-card,.ge-fp-modal,.ge-dpad,.fd-stage,runway-section,.rw,.rw-sheet-host,#rw-bag-dialog,.rw-site-header,.gstage,.lbx,[class*="rail"],.sk-panel,.sk-card,.sk-orbit,.sk-stage,.sk-ic,.sk-cats,dialog,input,textarea,select,button,a';
+    '.rw-host,.me-unmask,.dp-stage,.dp-modal,.dh-stage,.dh-drawer,.ge-drawer,.ge-float-card,.ge-fp-modal,.ge-dpad,.fd-stage,runway-section,.rw,.rw-sheet-host,#rw-bag-dialog,.rw-site-header,.gstage,.lbx,[class*="rail"],.sk-panel,.sk-card,.sk-orbit,.sk-stage,.sk-ic,.sk-cats,dialog,input,textarea,select,button,a';
   var x0 = 0,
     y0 = 0,
     t0 = 0,

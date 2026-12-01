@@ -3473,7 +3473,6 @@ html[lang="ko"] .intro::after {
 }
 /* (b) Teks bacaan & info kontak boleh diblok/disalin (body memakai user-select:none) */
 .pg.p0 .bd :is(h2, h3, p, li, blockquote),
-.pg.p2 .bd :is(h2, p, blockquote, strong, b, span),
 .pg.p6 .pr-l :is(h2, p, a, span, b, small, blockquote, cite) {
   -webkit-user-select: text;
   user-select: text;
