@@ -936,40 +936,7 @@ body,
   color: #fff;
 }
 
-/* 6. Music Page (p1) Track Genre Pill */
-.cb {
-  display: none !important;
-}
-.np-head-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 5px;
-}
-.np-head-row .npk {
-  margin-bottom: 0;
-}
-.tk-g {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 7px;
-  border-radius: 99px;
-  font:
-    500 9.5px/1.2 "Unbounded",
-    system-ui,
-    sans-serif;
-  letter-spacing: 0.02em;
-  background: rgba(20, 16, 14, 0.07);
-  color: inherit;
-  opacity: 0.75;
-  vertical-align: middle;
-}
-.pg.p1 .tk[aria-current].tk .tk-g {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  opacity: 0.95;
-}
+/* 6. Music Page (p1) — Handled by dedicated css/music.css (Record Wall) */
 
 /* 7. Gallery Page (p3) — Zero-Scroll Single-Viewport Stage & Museum Contact Sheet Grid */
 .pg.p3 {
