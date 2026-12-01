@@ -12,7 +12,7 @@
   // Plain data URI: works everywhere (sandboxed previews, file://, any host) with no extra request
   var STORY_PHOTO = "assets/images/story-portrait.webp";
   var MUSIC_PHOTO = "assets/images/music-portrait.webp";
-  var PHOTO = "assets/images/profile-portrait.webp";
+  var PHOTO = "assets/images/profile-portrait.webp?v=2";
   var photoPre = new Image();
   photoPre.src = PHOTO; // decode early so opening the card never waits on it
   var GAL = [];

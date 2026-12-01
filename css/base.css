@@ -696,7 +696,7 @@ body::before {
   mix-blend-mode: screen;
 }
 
-/* Card 2: Portrait (full-frame B&W photo) */
+/* Card 2: Portrait (full-frame photo) */
 .photo {
   background: #1a1a1a;
   color: #f4f1ea;
@@ -707,7 +707,7 @@ body::before {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 72%;
+  object-position: 50% 35%;
   filter: contrast(1.06) brightness(1.02);
   z-index: 1;
   pointer-events: none;

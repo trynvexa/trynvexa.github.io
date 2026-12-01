@@ -12,7 +12,7 @@
   var PALETTES = [
     { a: [224, 70, 58], b: [185, 85, 62] }, // 0: Story
     { a: [196, 86, 68], b: [110, 128, 165] }, // 1: Music
-    { a: [216, 98, 72], b: [165, 148, 120] }, // 2: Me
+    { a: [52, 108, 232], b: [236, 114, 46] }, // 2: Me
     { a: [175, 152, 128], b: [130, 145, 138] }, // 3: Frame
     { a: [130, 162, 136], b: [204, 154, 108] }, // 4: Skill
     { a: [226, 118, 87], b: [182, 122, 86] }, // 5: Proyek
@@ -25,7 +25,7 @@
   var FALLBACK_IMGS = [
     "assets/images/story-portrait.webp",
     "assets/images/music-portrait.webp",
-    "assets/images/profile-portrait.webp",
+    "assets/images/profile-portrait.webp?v=2",
     "assets/images/card-gallery.webp",
     "assets/images/card-skills.webp",
     "assets/images/card-projects.webp",
