@@ -474,18 +474,18 @@
     var userWrap = el("div", "rw-user");
     var avatar = el("img", "rw-avatar", {
       src: DATA.ASSETS.avatar,
-      alt: "Michael",
+      alt: "M. Zikri Al-Bukhori",
       draggable: "false",
       decoding: "async",
     });
     var userText = el("div", "rw-user-text");
     var userName = el("span", "rw-name");
-    userName.textContent = "Michael";
+    userName.textContent = "M. Zikri";
     var logoutBtn = el("button", "rw-logout", {
       type: "button",
-      "aria-label": "Logout — back to portfolio",
+      "aria-label": "Back to portfolio",
     });
-    logoutBtn.textContent = "⇥  Logout";
+    logoutBtn.textContent = "⇥  Back Home";
     userText.appendChild(userName);
     userText.appendChild(logoutBtn);
     userWrap.appendChild(avatar);
@@ -497,9 +497,9 @@
     weatherIconHolder.innerHTML = ICONS.weather;
     var weatherText = el("div", "rw-weather-text");
     var tempEl = el("span", "rw-temp");
-    tempEl.textContent = "18°C";
+    tempEl.textContent = "29°C";
     var condEl = el("span", "rw-cond");
-    condEl.textContent = "Little bit cloudy";
+    condEl.textContent = "Medan · Partly cloudy";
     weatherText.appendChild(tempEl);
     weatherText.appendChild(condEl);
     weatherWrap.appendChild(weatherIconHolder);
@@ -579,7 +579,7 @@
 
     // 4. Bottom Hint
     var hintEl = el("p", "rw-hint");
-    hintEl.textContent = "Pull a record from the shelf";
+    hintEl.textContent = "Pull a record from Zikri's shelf";
     wall.appendChild(hintEl);
 
     // 5. Shelf View: Assembly (Vinyl + Sleeve + Tonearm)
@@ -855,7 +855,8 @@
       vinylLabel.style.setProperty("--rw-label-color", rec.labelColor || rec.color);
       titleArtist.textContent = rec.artist;
       titleName.textContent = rec.title;
-      titleMeta.textContent = rec.grade + " · LP · €" + rec.price + " · " + rec.year;
+      titleMeta.textContent =
+        rec.grade + " · LP · " + (rec.priceLabel || "Rp " + rec.price + "K") + " · " + rec.year;
       playerThumb.src = rec.coverSrc;
       playerSub.textContent = rec.title + " · " + rec.artist;
       playerTrack.textContent = rec.firstTrack;
