@@ -1,611 +1,1256 @@
-/* ============================================================
-   music.js
-   ============================================================ */
-
-/**
- * Vinyl Audio Player & Visualizer
- * HTML5 audio playlist, canvas ambient dust particles, progress scrub slider,
- * and responsive turntable controls.
- */
+/* ==========================================================================
+   js/music.js — Record Wall Interactive Living-Room Vinyl Scene (Card #1 / p1)
+   Fixed 1600x893 cover-scaled canvas, projected white-wall UI, 12-cover Wall
+   carousel, 44-spine pull-out shelf, WAAPI sleeve unfold/fold, sliding vinyl,
+   animated tonearm, and pure Web Audio API vinyl groove synthesizer.
+   Registers via window.ZK3D.registerPage(1, mountRecordWall).
+   ========================================================================== */
 (function () {
-  /* ===== Daftar lagu & Web Audio Studio Synth Engine =====
-   Mendukung file MP3 (jika tersedia di assets/audio/) sekaligus Mode Studio Interaktif
-   berbasis Web Audio API agar pemutar musik selalu berfungsi mulus tanpa error 404. */
-  var TRACKS = [
-    {
-      t: "BAD",
-      a: "ATEEZ",
-      d: "2:36",
-      g: "Dark R&B · 118 BPM",
-      bpm: 118,
-      notes: [220, 261.63, 329.63, 392],
-      src: "assets/audio/lagu-1.mp3",
-    },
-    {
-      t: "RUDE!",
-      a: "Hearts2Hearts",
-      d: "3:20",
-      g: "Upbeat Pop · 126 BPM",
-      bpm: 126,
-      notes: [261.63, 329.63, 392, 493.88],
-      src: "assets/audio/lagu-2.mp3",
-    },
-    {
-      t: "REDRED",
-      a: "CORTIS",
-      d: "2:43",
-      g: "Alt Hip-Hop · 110 BPM",
-      bpm: 110,
-      notes: [196, 233.08, 293.66, 349.23],
-      src: "assets/audio/lagu-3.mp3",
-    },
-    {
-      t: "Drip",
-      a: "ATEEZ",
-      d: "3:02",
-      g: "Performance Trap · 135 BPM",
-      bpm: 135,
-      notes: [185, 220, 277.18, 329.63],
-      src: "assets/audio/lagu-4.mp3",
-    },
-    {
-      t: "BANG BANG BANG",
-      a: "BIGBANG",
-      d: "3:40",
-      g: "Electro Anthem · 130 BPM",
-      bpm: 130,
-      notes: [246.94, 293.66, 369.99, 440],
-      src: "assets/audio/lagu-5.mp3",
-    },
-    {
-      t: "Bloody Paradise",
-      a: "ENHYPEN",
-      d: "2:11",
-      g: "Dark Synth · 122 BPM",
-      bpm: 122,
-      notes: [207.65, 246.94, 311.13, 392],
-      src: "assets/audio/lagu-6.mp3",
-    },
+  var CANVAS_W = 1600;
+  var CANVAS_H = 893;
+  var WALL_X0 = 240;
+  var WALL_X1 = 1265;
+  var WALL_Y0 = 62;
+  var WALL_Y1 = 640;
+  var LEDGE_X0 = 420;
+  var LEDGE_X1 = 1226;
+  var SPINE_PITCH = 18.3; // 17.4px width + 0.9px gap
+  var COVER_STEP = 129; // 120px cover + 9px gap
+  var TOTAL_SPINES = 44;
+
+  var WEEKDAYS = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
   ];
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var au = new Audio(),
-    cur = -1,
-    ol = null,
-    pg = null,
-    bg = null,
-    sim = false,
-    simT = 0,
-    raf = 0,
-    rot = 0,
-    vel = 0,
-    last = 0,
-    cv = null,
-    cx = null,
-    P = [],
-    np = null;
-  au.preload = "none";
-  var synthOn = true,
-    actx = null,
-    synthTimer = 0,
-    stepIdx = 0;
-  var analyser = null,
-    mediaSrc = null,
-    freqBuf = null,
-    vizBins = new Float32Array(64);
-  function ensureAnalyser() {
-    if (analyser || sim) return;
-    if (location.protocol === "file:") return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      if (!mediaSrc) {
-        mediaSrc = actx.createMediaElementSource(au);
-        analyser = actx.createAnalyser();
-        analyser.fftSize = 128;
-        analyser.smoothingTimeConstant = 0.78;
-        mediaSrc.connect(analyser);
-        analyser.connect(actx.destination);
-        freqBuf = new Uint8Array(analyser.frequencyBinCount);
-      }
-    } catch (e) {
-      analyser = null;
-    }
+  var MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+
+  var ICONS = {
+    weather:
+      '<svg class="rw-weather-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="15.5" cy="8.5" r="3"/>' +
+      '<path d="M15.5 3.2v1.2M20.8 8.5h-1.2M19.2 4.8l-.8.8M11.8 4.8l.8.8"/>' +
+      '<path d="M7 18h9.2a3.3 3.3 0 0 0 .3-6.58A4.6 4.6 0 0 0 7.6 10.6 3.7 3.7 0 0 0 7 18Z"/>' +
+      "</svg>",
+    bell:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>' +
+      '<path d="M13.73 21a2 2 0 0 1-3.46 0"/>' +
+      "</svg>",
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
+    play: '<svg class="rw-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L18.5 12z"/></svg>',
+    pause:
+      '<svg class="rw-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.5v13H7zm6.5 0H17v13h-3.5z"/></svg>',
+  };
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
   }
-  function getAudioState(t) {
-    var run = running(),
-      tr = cur >= 0 ? TRACKS[cur] : null,
-      bpm = (tr && tr.bpm) || 120;
-    var accPair = ACC[(cur >= 0 ? cur : 0) % ACC.length];
-    var bass = 0,
-      mid = 0,
-      treble = 0,
-      hasSignal = false;
-    if (run && analyser && freqBuf && !sim) {
-      try {
-        analyser.getByteFrequencyData(freqBuf);
-        var n = freqBuf.length,
-          sum = 0;
-        for (var s = 0; s < n; s++) sum += freqBuf[s];
-        if (sum > 24) {
-          hasSignal = true;
-          for (var i = 0; i < vizBins.length; i++) {
-            vizBins[i] = freqBuf[i % n] / 255;
-          }
-          for (var b = 0; b < 6; b++) bass += freqBuf[b] / 255;
-          bass /= 6;
-          for (var m = 6; m < 22; m++) mid += freqBuf[m] / 255;
-          mid /= 16;
-          for (var h = 22; h < n; h++) treble += freqBuf[h] / 255;
-          treble /= Math.max(1, n - 22);
-        }
-      } catch (e) {}
-    }
-    if (run && !hasSignal) {
-      var beatPhase = (t * (bpm / 60)) % 1;
-      var kick = Math.pow(Math.max(0, 1 - beatPhase * 2.6), 2);
-      bass = 0.22 + kick * 0.68;
-      mid = 0.18 + Math.abs(Math.sin(t * 3.8)) * 0.45;
-      treble = 0.14 + Math.abs(Math.cos(t * 6.2)) * 0.35;
-      for (var k = 0; k < vizBins.length; k++) {
-        var wave = 0.5 + 0.5 * Math.sin(t * 5.2 + k * 0.42);
-        vizBins[k] = Math.min(1, 0.12 + kick * 0.45 * (1 - k / 64) + wave * 0.36);
+
+  function computeLayout(vw, vh) {
+    var w = Math.max(240, vw || 1280);
+    var h = Math.max(240, vh || 720);
+    var scale = Math.max(w / CANVAS_W, h / CANVAS_H);
+
+    var visL = CANVAS_W / 2 - w / (2 * scale);
+    var visR = CANVAS_W / 2 + w / (2 * scale);
+    var visT = CANVAS_H / 2 - h / (2 * scale);
+    var visB = CANVAS_H / 2 + h / (2 * scale);
+
+    var wallL = Math.max(WALL_X0, visL + 8);
+    var wallR = Math.min(WALL_X1, visR - 8);
+    var wallT = Math.max(WALL_Y0, visT + 8);
+    var wallB = Math.min(WALL_Y1, visB - 8);
+    var wallW = Math.max(200, wallR - wallL);
+    var wallH = Math.max(200, wallB - wallT);
+
+    var ledgeL = Math.max(LEDGE_X0, visL + 8);
+    var ledgeR = Math.min(LEDGE_X1, visR - 8);
+    var ledgeW = Math.max(SPINE_PITCH, ledgeR - ledgeL);
+    var visibleCount = clamp(Math.floor((ledgeW + 0.9) / SPINE_PITCH), 1, TOTAL_SPINES);
+
+    var isCompact = wallW < 700;
+    var isNarrow = wallW < 460;
+
+    var assemblyScale = 1;
+    var assemblyTop = 143;
+    var assemblyShiftX = 0;
+
+    if (wallW < 580 || wallH < 520) {
+      var scaleW = wallW < 580 ? clamp((wallW - 36) / 470, 0.45, 1) : 1;
+      var scaleH = wallH < 520 ? clamp((wallH - 210) / 280, 0.45, 1) : 1;
+      assemblyScale = Number(Math.min(scaleW, scaleH).toFixed(3));
+      if (wallH < 520) {
+        assemblyTop = Math.max(
+          isNarrow ? 94 : 68,
+          Math.round((wallH - 110 - 260 * assemblyScale) * 0.5)
+        );
+      } else if (isNarrow) {
+        assemblyTop = 126;
       }
-    } else if (!run) {
-      for (var z = 0; z < vizBins.length; z++) vizBins[z] *= 0.88;
+      if (wallW < 580) {
+        assemblyShiftX = -34;
+      }
     }
+
     return {
-      playing: run,
-      sim: sim,
-      bpm: bpm,
-      rot: rot,
-      cur: cur,
-      acc: accPair[0],
-      acc2: accPair[1],
-      bass: bass,
-      mid: mid,
-      treble: treble,
-      bins: vizBins,
+      scale: scale,
+      wallL: wallL,
+      wallR: wallR,
+      wallT: wallT,
+      wallB: wallB,
+      wallW: wallW,
+      wallH: wallH,
+      ledgeL: ledgeL,
+      ledgeR: ledgeR,
+      ledgeW: ledgeW,
+      visibleCount: visibleCount,
+      isCompact: isCompact,
+      isNarrow: isNarrow,
+      assemblyScale: assemblyScale,
+      assemblyTop: assemblyTop,
+      assemblyShiftX: assemblyShiftX,
     };
   }
-  window.__zkMusicAudio = { getState: getAudioState };
-  function stopSynth() {
-    if (synthTimer) {
-      clearInterval(synthTimer);
-      synthTimer = 0;
-    }
-  }
-  function playSynthStep() {
-    if (!synthOn || !sim || cur < 0) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      var tr = TRACKS[cur],
-        notes = tr.notes || [220, 261.63, 329.63, 392];
-      var freq = notes[stepIdx % notes.length] * (stepIdx % 8 === 7 ? 1.5 : 1);
-      var now = actx.currentTime;
-      var osc = actx.createOscillator(),
-        gain = actx.createGain(),
-        flt = actx.createBiquadFilter();
-      osc.type = stepIdx % 2 === 0 ? "triangle" : "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      flt.type = "lowpass";
-      flt.frequency.setValueAtTime(920, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.032, now + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-      osc.connect(flt);
-      flt.connect(gain);
-      gain.connect(actx.destination);
-      osc.start(now);
-      osc.stop(now + 0.4);
-      if (stepIdx % 4 === 0) {
-        var bass = actx.createOscillator(),
-          bgain = actx.createGain();
-        bass.type = "sine";
-        bass.frequency.setValueAtTime(notes[0] * 0.5, now);
-        bass.frequency.exponentialRampToValueAtTime(notes[0] * 0.25, now + 0.18);
-        bgain.gain.setValueAtTime(0.04, now);
-        bgain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-        bass.connect(bgain);
-        bgain.connect(actx.destination);
-        bass.start(now);
-        bass.stop(now + 0.24);
-      }
-      stepIdx++;
-    } catch (e) {}
-  }
-  function syncSynth() {
-    stopSynth();
-    if (sim && cur >= 0 && synthOn) {
-      var bpm = (TRACKS[cur] && TRACKS[cur].bpm) || 120;
-      var iv = Math.round((60 / bpm) * 500);
-      playSynthStep();
-      synthTimer = setInterval(playSynthStep, iv);
-    }
-  }
-  function esc(x) {
-    return String(x).replace(/[&<>"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-    });
-  }
-  function fmt(s) {
-    s = Math.max(0, Math.floor(s || 0));
-    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
-  }
-  function secs(d) {
-    var p = d.split(":");
-    return (+p[0] || 0) * 60 + (+p[1] || 0) || 1;
-  }
-  function live() {
-    return !au.paused && !!au.src;
-  }
-  var urls = {};
-  function srcOf(i) {
-    var s = TRACKS[i].src;
-    if (!s || s.slice(0, 5) !== "data:") return s;
-    if (urls[i]) return urls[i];
-    try {
-      var c = s.indexOf(","),
-        bin = atob(s.slice(c + 1)),
-        n = bin.length,
-        u = new Uint8Array(n);
-      for (var k = 0; k < n; k++) u[k] = bin.charCodeAt(k);
-      urls[i] = URL.createObjectURL(
-        new Blob([u], { type: s.slice(5, c).split(";")[0] || "audio/mpeg" })
-      );
-    } catch (e) {
-      urls[i] = s;
-    }
-    return urls[i];
-  }
-  function fallbackToStudio() {
-    au.pause();
-    au.removeAttribute("src");
-    sim = true;
-    syncSynth();
-    mark();
-  }
-  function go() {
-    ensureAnalyser();
-    var pr;
-    try {
-      pr = au.play();
-    } catch (e) {
-      fallbackToStudio();
-      return;
-    }
-    if (pr && pr.catch)
-      pr.catch(function (e) {
-        if (e && e.name === "AbortError") return;
-        fallbackToStudio();
-      });
-  }
-  function running() {
-    return cur >= 0 && (TRACKS[cur].src && !sim ? live() : sim);
-  }
-  function ghost(t) {
-    var g = bg && bg.querySelector(".ghost");
-    if (!g) return;
-    g.textContent = t;
-    g.classList.remove("sw");
-    void g.offsetWidth;
-    g.classList.add("sw");
-  }
-  function mark() {
-    if (!ol) return;
-    var run = running();
-    if (pg) pg.classList.toggle("playing", run);
-    if (np) {
-      np.classList.toggle("go", run);
-      var kk = np.querySelector(".npk");
-      if (kk) {
-        kk.textContent = run ? "Sedang diputar" : cur >= 0 ? "Dijeda" : "Pemutar";
-        if (window.ZK && ZK.walk) ZK.walk(kk);
-      }
-    }
-    [].forEach.call(ol.children, function (li, i) {
-      var b = li.firstChild;
-      if (i === cur) b.setAttribute("aria-current", "true");
-      else {
-        b.removeAttribute("aria-current");
-        b.style.removeProperty("--p");
-      }
-      b.classList.toggle("go", i === cur && run);
-    });
-  }
-  var ACC = [
-    ["#e0654f", "#f59a72"],
-    ["#cf5f82", "#ee93ad"],
-    ["#c9524f", "#e98479"],
-    ["#3f8cc2", "#76bde0"],
-    ["#c8832a", "#e8ae55"],
-    ["#3f8f7b", "#6dbfa8"],
-  ];
-  var SV = {
-    pv: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>',
-    nx: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>',
-    pl: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
-    ps: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
-  };
-  function accent(i) {
-    if (!pg) return;
-    var a = ACC[i % ACC.length];
-    pg.style.setProperty("--acc", a[0]);
-    pg.style.setProperty("--acc2", a[1]);
-    pg.classList.add("started");
-  }
-  function npBuild() {
-    if (np && np.parentNode) np.parentNode.removeChild(np);
-    np = document.createElement("div");
-    np.className = "np";
-    np.setAttribute("role", "group");
-    np.setAttribute("aria-label", "Pemutar musik");
-    np.innerHTML =
-      '<div class="npr"><span class="npd" aria-hidden="true"></span><div class="npi"><div class="np-head-row"><span class="npk">Pemutar</span></div><b class="npt">Pilih lagu</b><em class="npa">Ketuk satu lagu di playlist</em></div><div class="npc"><button type="button" class="npv pv" aria-label="Lagu sebelumnya">' +
-      SV.pv +
-      '</button><button type="button" class="npv npp" aria-label="Putar atau jeda"><span class="i1">' +
-      SV.pl +
-      '</span><span class="i2">' +
-      SV.ps +
-      '</span></button><button type="button" class="npv nx" aria-label="Lagu berikutnya">' +
-      SV.nx +
-      '</button></div></div><div class="npq"><span class="npm" aria-hidden="true">0:00</span><div class="npb" role="slider" tabindex="0" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u></div><span class="npe" aria-hidden="true">0:00</span></div>';
-    np.querySelector(".pv").addEventListener("click", function () {
-      pick(cur <= 0 ? TRACKS.length - 1 : cur - 1);
-    });
-    np.querySelector(".nx").addEventListener("click", function () {
-      pick((cur + 1) % TRACKS.length);
-    });
-    np.querySelector(".npp").addEventListener("click", function () {
-      pick(cur < 0 ? 0 : cur);
-    });
-    var sk = np.querySelector(".npb"),
-      drag = false;
-    function seekTo(e) {
-      if (cur < 0) return;
-      var r = sk.getBoundingClientRect(),
-        ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-      if (TRACKS[cur].src && !sim && au.duration && isFinite(au.duration)) {
-        au.currentTime = au.duration * ratio;
-      } else {
-        var dur = secs(TRACKS[cur].d);
-        simT = dur * ratio;
-        if (ol && ol.children[cur]) ol.children[cur].firstChild.style.setProperty("--p", ratio);
-        npTime(simT, dur);
-      }
-    }
-    sk.addEventListener("pointerdown", function (e) {
-      drag = true;
-      seekTo(e);
-      try {
-        sk.setPointerCapture(e.pointerId);
-      } catch (x) {}
-    });
-    sk.addEventListener("pointermove", function (e) {
-      if (drag) seekTo(e);
-    });
-    sk.addEventListener("pointerup", function () {
-      drag = false;
-    });
-    sk.addEventListener("pointercancel", function () {
-      drag = false;
-    });
-    sk.addEventListener("keydown", function (e) {
-      if (cur < 0) return;
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        var delta = e.key === "ArrowRight" ? 5 : -5;
-        if (TRACKS[cur].src && !sim && au.duration && isFinite(au.duration)) {
-          au.currentTime = Math.min(au.duration, Math.max(0, au.currentTime + delta));
-        } else {
-          var dur = secs(TRACKS[cur].d);
-          simT = Math.min(dur, Math.max(0, simT + delta));
-          npTime(simT, dur);
-        }
-        e.preventDefault();
-      }
-    });
-    (ol.parentNode || pg).appendChild(np);
-  }
-  function npSet(i) {
-    if (!np) return;
-    np.querySelector(".npt").textContent = TRACKS[i].t;
-    np.querySelector(".npa").textContent = TRACKS[i].a + " · " + (TRACKS[i].g || "");
-    npTime(0, secs(TRACKS[i].d));
-  }
-  function npTime(t, d) {
-    if (!np) return;
-    var f = d && isFinite(d) ? Math.min(1, t / d) : 0;
-    np.style.setProperty("--p", f);
-    var m = np.querySelector(".npm"),
-      e = np.querySelector(".npe"),
-      b = np.querySelector(".npb");
-    if (m) m.textContent = fmt(t);
-    if (e && d && isFinite(d)) e.textContent = fmt(d);
-    if (b) b.setAttribute("aria-valuenow", Math.round(f * 100));
-  }
-  function pick(i) {
-    var x = TRACKS[i];
-    if (i === cur) {
-      if (x.src && !sim) {
-        if (au.paused) go();
-        else au.pause();
-      } else {
-        sim = !sim;
-        syncSynth();
-      }
-      mark();
-      return;
-    }
-    cur = i;
-    simT = 0;
-    stepIdx = 0;
-    au.pause();
-    stopSynth();
-    accent(i);
-    npSet(i);
-    if (x.src) {
-      sim = false;
-      au.src = srcOf(i);
-      go();
-    } else {
-      au.removeAttribute("src");
-      sim = true;
-      syncSynth();
-    }
-    ghost(x.t);
-    mark();
-  }
-  au.addEventListener("timeupdate", function () {
-    if (!ol || cur < 0 || !au.duration) return;
-    ol.children[cur].firstChild.style.setProperty("--p", au.currentTime / au.duration);
-    npTime(au.currentTime, au.duration);
-  });
-  au.addEventListener("loadedmetadata", function () {
-    if (!ol || cur < 0 || !isFinite(au.duration)) return;
-    TRACKS[cur].d = fmt(au.duration);
-    var d = ol.children[cur].querySelector(".d");
-    if (d) d.textContent = TRACKS[cur].d;
-  });
-  au.addEventListener("play", mark);
-  au.addEventListener("pause", mark);
-  au.addEventListener("error", function () {
-    if (au.getAttribute("src") && cur >= 0) fallbackToStudio();
-  });
-  au.addEventListener("ended", function () {
-    pick((cur + 1) % TRACKS.length);
-  });
 
-  function dustInit() {
-    cv = bg.querySelector(".dust");
-    cx = cv && cv.getContext("2d");
-    P = [];
-    for (var i = 0; i < 46; i++)
-      P.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: 0.6 + Math.random() * 1.8,
-        vx: (Math.random() - 0.5) * 0.03,
-        vy: -0.02 - Math.random() * 0.04,
-        a: 0.25 + Math.random() * 0.5,
-        ph: Math.random() * 6.3,
+  function computeWindowStart(visibleCount, targetIdx, currentStart) {
+    if (visibleCount >= TOTAL_SPINES) return 0;
+    var maxStart = TOTAL_SPINES - visibleCount;
+    if (typeof targetIdx === "number" && targetIdx >= 0) {
+      if (
+        typeof currentStart === "number" &&
+        targetIdx >= currentStart &&
+        targetIdx < currentStart + visibleCount
+      ) {
+        return clamp(currentStart, 0, maxStart);
+      }
+      return clamp(targetIdx - Math.floor(visibleCount / 2), 0, maxStart);
+    }
+    return clamp(Math.floor((TOTAL_SPINES - visibleCount) / 2), 0, maxStart);
+  }
+
+  function formatClock(date) {
+    var d = date instanceof Date ? date : new Date();
+    var hh = ("0" + d.getHours()).slice(-2);
+    var mm = ("0" + d.getMinutes()).slice(-2);
+    return {
+      time: hh + ":" + mm,
+      date: WEEKDAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()],
+    };
+  }
+
+  /* ---------- Web Audio API Vinyl Groove Synthesizer (Zero Audio Files) ---------- */
+  function createSynthEngine() {
+    var ctx = null;
+    var masterGain = null;
+    var crackleSrc = null;
+    var padOscs = [];
+    var arpInterval = 0;
+    var arpStartTimeout = 0;
+    var stopCleanupTimeout = 0;
+    var playing = false;
+
+    function ensureContext() {
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      if (!ctx) ctx = new Ctor();
+      if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+        try {
+          var p = ctx.resume();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+      return ctx;
+    }
+
+    function clearPlaybackNodes() {
+      if (arpInterval) {
+        clearInterval(arpInterval);
+        arpInterval = 0;
+      }
+      if (arpStartTimeout) {
+        clearTimeout(arpStartTimeout);
+        arpStartTimeout = 0;
+      }
+      if (crackleSrc) {
+        try {
+          crackleSrc.stop();
+          crackleSrc.disconnect();
+        } catch (e) {}
+        crackleSrc = null;
+      }
+      for (var i = 0; i < padOscs.length; i++) {
+        try {
+          padOscs[i].stop();
+          padOscs[i].disconnect();
+        } catch (e) {}
+      }
+      padOscs = [];
+      if (masterGain) {
+        try {
+          masterGain.disconnect();
+        } catch (e) {}
+        masterGain = null;
+      }
+    }
+
+    function buildCrackleBuffer(ac) {
+      var sr = ac.sampleRate || 44100;
+      var len = Math.floor(sr * 3.5);
+      var buf = ac.createBuffer(1, len, sr);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var hiss = (Math.random() * 2 - 1) * 0.015;
+        var click = Math.random() < 0.00055 ? (Math.random() * 2 - 1) * 0.55 : 0;
+        ch[i] = hiss + click;
+      }
+      return buf;
+    }
+
+    function pluckNote(ac, dest, freq) {
+      try {
+        var now = ac.currentTime;
+        var osc = ac.createOscillator();
+        var gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.052, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.76);
+      } catch (e) {}
+    }
+
+    function start(recipe) {
+      stop(true);
+      var ac = ensureContext();
+      if (!ac || !recipe) return false;
+      try {
+        var now = ac.currentTime;
+        masterGain = ac.createGain();
+        masterGain.gain.setValueAtTime(0.0001, now);
+        masterGain.gain.linearRampToValueAtTime(0.85, now + 1.2);
+        masterGain.connect(ac.destination);
+
+        // Layer 1: Soft vinyl crackle (sparse clicks in filtered noise)
+        var crackleBuf = buildCrackleBuffer(ac);
+        crackleSrc = ac.createBufferSource();
+        crackleSrc.buffer = crackleBuf;
+        crackleSrc.loop = true;
+        var hp = ac.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(1100, now);
+        var bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(3200, now);
+        bp.Q.setValueAtTime(0.7, now);
+        var cGain = ac.createGain();
+        cGain.gain.setValueAtTime(0.065, now);
+        crackleSrc.connect(hp);
+        hp.connect(bp);
+        bp.connect(cGain);
+        cGain.connect(masterGain);
+        crackleSrc.start(now);
+
+        // Layer 2: Quiet three-note triangle pad
+        var padFilter = ac.createBiquadFilter();
+        padFilter.type = "lowpass";
+        padFilter.frequency.setValueAtTime(640, now);
+        var padGain = ac.createGain();
+        padGain.gain.setValueAtTime(0.022, now);
+        padFilter.connect(padGain);
+        padGain.connect(masterGain);
+
+        for (var i = 0; i < recipe.padFreqs.length; i++) {
+          var osc = ac.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(recipe.padFreqs[i], now);
+          osc.connect(padFilter);
+          osc.start(now);
+          padOscs.push(osc);
+        }
+
+        // Layer 3: Gentle plucked sine arpeggio on a six-note scale
+        var arpStep = 0;
+        var currentMaster = masterGain;
+        function fireStep() {
+          if (!playing || !ctx || masterGain !== currentMaster) return;
+          var scaleIdx = recipe.order[arpStep % recipe.order.length];
+          var freq = recipe.scaleFreqs[scaleIdx % recipe.scaleFreqs.length];
+          pluckNote(ac, currentMaster, freq);
+          arpStep++;
+        }
+
+        playing = true;
+        arpStartTimeout = setTimeout(function () {
+          arpStartTimeout = 0;
+          fireStep();
+          arpInterval = setInterval(fireStep, recipe.stepMs);
+        }, 120);
+        return true;
+      } catch (e) {
+        clearPlaybackNodes();
+        playing = false;
+        return false;
+      }
+    }
+
+    function stop(immediate) {
+      playing = false;
+      if (stopCleanupTimeout) {
+        clearTimeout(stopCleanupTimeout);
+        stopCleanupTimeout = 0;
+      }
+      if (arpInterval) {
+        clearInterval(arpInterval);
+        arpInterval = 0;
+      }
+      if (arpStartTimeout) {
+        clearTimeout(arpStartTimeout);
+        arpStartTimeout = 0;
+      }
+      if (!ctx || !masterGain) {
+        clearPlaybackNodes();
+        return;
+      }
+      var fadeSec = immediate ? 0.02 : 0.25;
+      try {
+        var now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
+        masterGain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+      } catch (e) {}
+      if (immediate) {
+        clearPlaybackNodes();
+      } else {
+        stopCleanupTimeout = setTimeout(function () {
+          stopCleanupTimeout = 0;
+          clearPlaybackNodes();
+        }, Math.round(fadeSec * 1000) + 30);
+      }
+    }
+
+    function destroy() {
+      stop(true);
+      if (ctx) {
+        try {
+          if (typeof ctx.close === "function") ctx.close();
+        } catch (e) {}
+        ctx = null;
+      }
+    }
+
+    return {
+      start: start,
+      stop: stop,
+      destroy: destroy,
+      isPlaying: function () {
+        return playing;
+      },
+    };
+  }
+
+  /* ---------- Element Helper ---------- */
+  function el(tag, className, attrs) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (attrs) {
+      var keys = Object.keys(attrs);
+      for (var i = 0; i < keys.length; i++) {
+        node.setAttribute(keys[i], attrs[keys[i]]);
+      }
+    }
+    return node;
+  }
+
+  /* ---------- Main Mount Function (Registered on ZK3D Page 1) ---------- */
+  function mountRecordWall(pg, pgb) {
+    var DATA = window.ZKMusicData;
+    if (!DATA || !pgb) return function () {};
+    var host = pgb.querySelector(".rw-host");
+    if (!host) return function () {};
+
+    var reduceMq = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : { matches: false };
+    function isReduced() {
+      return !!(reduceMq && reduceMq.matches);
+    }
+
+    document.body.classList.add("rw-music-active");
+
+    var synth = createSynthEngine();
+    var state = {
+      focusIdx: 5, // Starts focused on 6th illustrated cover (Profile in Grey)
+      pulledIdx: -1, // Shelf index 0..43, or -1 in Wall view
+      playing: false,
+      windowStart: 0,
+      layout: computeLayout(window.innerWidth, window.innerHeight),
+      opId: 0,
+      activeAnim: null,
+      timers: new Set(),
+      wheelLockedUntil: 0,
+    };
+    state.windowStart = computeWindowStart(state.layout.visibleCount, -1, 0);
+
+    function schedule(fn, ms) {
+      var id = setTimeout(function () {
+        state.timers.delete(id);
+        fn();
+      }, ms);
+      state.timers.add(id);
+      return id;
+    }
+
+    function clearPendingOps() {
+      state.opId++;
+      state.timers.forEach(function (id) {
+        clearTimeout(id);
       });
-  }
-  function dust(t, run, dt) {
-    if (!cx) return;
-    var w = cv.clientWidth,
-      h = cv.clientHeight,
-      d = Math.min(2, devicePixelRatio || 1);
-    if (cv.width !== Math.round(w * d)) {
-      cv.width = Math.round(w * d);
-      cv.height = Math.round(h * d);
+      state.timers.clear();
+      if (state.activeAnim) {
+        try {
+          state.activeAnim.onfinish = null;
+          state.activeAnim.cancel();
+        } catch (e) {}
+        state.activeAnim = null;
+      }
     }
-    cx.setTransform(d, 0, 0, d, 0, 0);
-    cx.clearRect(0, 0, w, h);
-    P.forEach(function (p) {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      if (p.y < -0.02) p.y = 1.02;
-      if (p.x < -0.02) p.x = 1.02;
-      if (p.x > 1.02) p.x = -0.02;
-      var a = p.a * (0.55 + 0.45 * Math.sin(t * 0.0009 + p.ph)) * (run ? 0.9 : 0.45);
-      cx.fillStyle = (run ? "rgba(255,255,255," : "rgba(224,110,60,") + a.toFixed(3) + ")";
-      cx.beginPath();
-      cx.arc(p.x * w, p.y * h, p.r, 0, 6.283);
-      cx.fill();
+
+    /* ----- Build DOM Tree ----- */
+    host.innerHTML = "";
+    var stage = el("div", "rw-stage");
+    var canvas = el("div", "rw-canvas");
+
+    var roomImg = el("img", "rw-room", {
+      src: DATA.ASSETS.room,
+      alt: "",
+      draggable: "false",
+      decoding: "async",
     });
-  }
-  function tick(now) {
-    if (!ol || !ol.isConnected) {
-      stopSynth();
-      raf = 0;
-      return;
+    canvas.appendChild(roomImg);
+
+    var wall = el("div", "rw-wall");
+
+    // 1. Header
+    var header = el("header", "rw-header");
+    var userWrap = el("div", "rw-user");
+    var avatar = el("img", "rw-avatar", {
+      src: DATA.ASSETS.avatar,
+      alt: "Michael",
+      draggable: "false",
+      decoding: "async",
+    });
+    var userText = el("div", "rw-user-text");
+    var userName = el("span", "rw-name");
+    userName.textContent = "Michael";
+    var logoutBtn = el("button", "rw-logout", {
+      type: "button",
+      "aria-label": "Logout — back to portfolio",
+    });
+    logoutBtn.textContent = "⇥  Logout";
+    userText.appendChild(userName);
+    userText.appendChild(logoutBtn);
+    userWrap.appendChild(avatar);
+    userWrap.appendChild(userText);
+
+    var metaWrap = el("div", "rw-meta");
+    var weatherWrap = el("div", "rw-weather");
+    var weatherIconHolder = el("span", "rw-weather-ico-wrap");
+    weatherIconHolder.innerHTML = ICONS.weather;
+    var weatherText = el("div", "rw-weather-text");
+    var tempEl = el("span", "rw-temp");
+    tempEl.textContent = "18°C";
+    var condEl = el("span", "rw-cond");
+    condEl.textContent = "Little bit cloudy";
+    weatherText.appendChild(tempEl);
+    weatherText.appendChild(condEl);
+    weatherWrap.appendChild(weatherIconHolder);
+    weatherWrap.appendChild(weatherText);
+
+    var clockWrap = el("div", "rw-clock");
+    var timeEl = el("span", "rw-time");
+    var dateEl = el("span", "rw-date");
+    clockWrap.appendChild(timeEl);
+    clockWrap.appendChild(dateEl);
+
+    var bellWrap = el("div", "rw-bell-wrap");
+    var divider = el("span", "rw-divider", { "aria-hidden": "true" });
+    var bellBtn = el("button", "rw-bell", { type: "button", "aria-label": "Notifications" });
+    bellBtn.innerHTML = ICONS.bell;
+    bellWrap.appendChild(divider);
+    bellWrap.appendChild(bellBtn);
+
+    metaWrap.appendChild(weatherWrap);
+    metaWrap.appendChild(clockWrap);
+    metaWrap.appendChild(bellWrap);
+
+    header.appendChild(userWrap);
+    header.appendChild(metaWrap);
+    wall.appendChild(header);
+
+    // 2. Centered View Toggle
+    var toggleWrap = el("div", "rw-toggle", { role: "group", "aria-label": "View mode" });
+    var wallToggleBtn = el("button", "rw-toggle-btn", {
+      type: "button",
+      "data-view": "wall",
+      "aria-pressed": "true",
+    });
+    wallToggleBtn.textContent = "Wall";
+    var shelfToggleBtn = el("button", "rw-toggle-btn", {
+      type: "button",
+      "data-view": "shelf",
+      "aria-pressed": "false",
+    });
+    shelfToggleBtn.textContent = "Shelf";
+    toggleWrap.appendChild(wallToggleBtn);
+    toggleWrap.appendChild(shelfToggleBtn);
+    wall.appendChild(toggleWrap);
+
+    // 3. Wall View: Cover Row
+    var rowClip = el("div", "rw-row-clip");
+    var rowTrack = el("div", "rw-row-track");
+    var coverBtns = [];
+    for (var ci = 0; ci < DATA.ILLUSTRATED.length; ci++) {
+      var cAlbum = DATA.ILLUSTRATED[ci];
+      var cBtn = el("button", "rw-cover", {
+        type: "button",
+        "data-cover": String(ci),
+        "aria-label": cAlbum.title + " by " + cAlbum.artist,
+      });
+      var cImg = el("img", "rw-cover-img", {
+        src: cAlbum.coverSrc,
+        alt: "",
+        draggable: "false",
+        decoding: "async",
+      });
+      cBtn.appendChild(cImg);
+      rowTrack.appendChild(cBtn);
+      coverBtns.push(cBtn);
     }
-    var dt = Math.min(0.05, (now - last) / 1000 || 0);
-    last = now;
-    var run = running();
-    vel += ((run ? 72 : 0) - vel) * Math.min(1, dt * (run ? 1.6 : 2.2));
-    rot = (rot + vel * dt) % 360;
-    bg.style.setProperty("--rot", rot.toFixed(2));
-    if (cur >= 0 && sim) {
-      var totalDur = secs(TRACKS[cur].d);
-      simT += dt;
-      var p = Math.min(1, simT / totalDur);
-      if (ol.children[cur]) ol.children[cur].firstChild.style.setProperty("--p", p);
-      npTime(simT, totalDur);
-      if (p >= 1) pick((cur + 1) % TRACKS.length);
+    var coverCap = el("div", "rw-cover-cap", { "aria-live": "polite" });
+    var capArtist = el("span", "rw-cap-artist");
+    var capTitle = el("span", "rw-cap-title");
+    var capYear = el("span", "rw-cap-year");
+    coverCap.appendChild(capArtist);
+    coverCap.appendChild(capTitle);
+    coverCap.appendChild(capYear);
+
+    rowClip.appendChild(rowTrack);
+    rowClip.appendChild(coverCap);
+    wall.appendChild(rowClip);
+
+    // 4. Bottom Hint
+    var hintEl = el("p", "rw-hint");
+    hintEl.textContent = "Pull a record from the shelf";
+    wall.appendChild(hintEl);
+
+    // 5. Shelf View: Assembly (Vinyl + Sleeve + Tonearm)
+    var assembly = el("div", "rw-assembly");
+
+    var vinylWrap = el("div", "rw-vinyl-wrap");
+    var vinylBtn = el("button", "rw-vinyl", {
+      type: "button",
+      "aria-label": "Play record",
+      "aria-pressed": "false",
+    });
+    var vinylSheen = el("span", "rw-vinyl-sheen", { "aria-hidden": "true" });
+    var vinylLabel = el("span", "rw-vinyl-label", { "aria-hidden": "true" });
+    vinylBtn.appendChild(vinylSheen);
+    vinylBtn.appendChild(vinylLabel);
+    vinylWrap.appendChild(vinylBtn);
+
+    var sleeveBtn = el("button", "rw-sleeve", {
+      type: "button",
+      "aria-label": "Put the record back",
+    });
+    var sleeveImg = el("img", "", {
+      src: DATA.ILLUSTRATED[5].coverSrc,
+      alt: "",
+      draggable: "false",
+    });
+    sleeveBtn.appendChild(sleeveImg);
+
+    var tonearm = el("div", "rw-tonearm", { "aria-hidden": "true" });
+    var tonearmPivot = el("span", "rw-tonearm-pivot");
+    var tonearmArm = el("span", "rw-tonearm-arm");
+    var tonearmRod = el("span", "rw-tonearm-rod");
+    var tonearmHead = el("span", "rw-tonearm-head");
+    tonearmArm.appendChild(tonearmRod);
+    tonearmArm.appendChild(tonearmHead);
+    tonearm.appendChild(tonearmArm);
+    tonearm.appendChild(tonearmPivot);
+
+    assembly.appendChild(vinylWrap);
+    assembly.appendChild(sleeveBtn);
+    assembly.appendChild(tonearm);
+    wall.appendChild(assembly);
+
+    // 6. Shelf View: Title Block (bottom-left)
+    var titleBlock = el("div", "rw-title-block");
+    var titleArtist = el("p", "rw-title-artist");
+    var titleName = el("h2", "rw-title-name");
+    var titleMeta = el("p", "rw-title-meta");
+    titleBlock.appendChild(titleArtist);
+    titleBlock.appendChild(titleName);
+    titleBlock.appendChild(titleMeta);
+    wall.appendChild(titleBlock);
+
+    // 7. Shelf View: Player Card (bottom-right)
+    var playerCard = el("div", "rw-player", { role: "group", "aria-label": "Record player" });
+    var playerTop = el("div", "rw-player-top");
+    var playerThumb = el("img", "rw-player-thumb", {
+      src: DATA.ILLUSTRATED[5].coverSrc,
+      alt: "",
+      draggable: "false",
+    });
+    var playerInfo = el("div", "rw-player-info");
+    var playerSub = el("span", "rw-player-sub");
+    var playerTrack = el("span", "rw-player-track");
+    playerInfo.appendChild(playerSub);
+    playerInfo.appendChild(playerTrack);
+    var eqWrap = el("span", "rw-eq", { "aria-hidden": "true" });
+    for (var eb = 0; eb < 4; eb++) eqWrap.appendChild(el("i"));
+    playerTop.appendChild(playerThumb);
+    playerTop.appendChild(playerInfo);
+    playerTop.appendChild(eqWrap);
+
+    var playerBtns = el("div", "rw-player-btns");
+    var prevBtn = el("button", "rw-btn rw-btn-prev", {
+      type: "button",
+      "aria-label": "Previous record",
+    });
+    prevBtn.innerHTML = ICONS.prev;
+    var playBtn = el("button", "rw-btn rw-btn-play", {
+      type: "button",
+      "aria-label": "Play",
+      "aria-pressed": "false",
+    });
+    playBtn.innerHTML = ICONS.play + ICONS.pause;
+    var nextBtn = el("button", "rw-btn rw-btn-next", {
+      type: "button",
+      "aria-label": "Next record",
+    });
+    nextBtn.innerHTML = ICONS.next;
+    playerBtns.appendChild(prevBtn);
+    playerBtns.appendChild(playBtn);
+    playerBtns.appendChild(nextBtn);
+
+    playerCard.appendChild(playerTop);
+    playerCard.appendChild(playerBtns);
+    wall.appendChild(playerCard);
+
+    canvas.appendChild(wall);
+
+    // 8. The Shelf (44 spines standing on the ledge)
+    var shelfWrap = el("div", "rw-shelf-wrap");
+    var shelfShadow = el("div", "rw-shelf-shadow", { "aria-hidden": "true" });
+    var shelfEl = el("div", "rw-shelf", { role: "group", "aria-label": "Vinyl record shelf" });
+    var spineBtns = [];
+
+    for (var si = 0; si < DATA.SHELF.length; si++) {
+      var rec = DATA.SHELF[si];
+      var sp = el("button", "rw-spine", {
+        type: "button",
+        "data-shelf": String(si),
+        "aria-label": rec.title + " by " + rec.artist,
+      });
+      sp.style.setProperty("--sp-bg", rec.color);
+      sp.style.setProperty("--sp-fg", rec.textColor);
+      sp.style.setProperty("--sp-h", rec.height + "px");
+      sp.style.setProperty("--sp-lean", rec.leanDeg + "deg");
+
+      var spText = el("span", "rw-spine-text", { "aria-hidden": "true" });
+      var spTitle = el("span", "rw-spine-title");
+      spTitle.textContent = rec.title;
+      var spArtist = el("span", "rw-spine-artist");
+      spArtist.textContent = rec.artist;
+      spText.appendChild(spTitle);
+      spText.appendChild(spArtist);
+
+      var spGlyph = el("span", "rw-spine-glyph", { "aria-hidden": "true" });
+
+      var spTip = el("span", "rw-spine-tip", { "aria-hidden": "true" });
+      var tipTitle = el("span", "rw-tip-title");
+      tipTitle.textContent = rec.title;
+      var tipArtist = el("span", "rw-tip-artist");
+      tipArtist.textContent = rec.artist;
+      spTip.appendChild(tipTitle);
+      spTip.appendChild(tipArtist);
+
+      sp.appendChild(spText);
+      sp.appendChild(spGlyph);
+      sp.appendChild(spTip);
+      shelfEl.appendChild(sp);
+      spineBtns.push(sp);
     }
-    dust(now, run, dt);
-    raf = requestAnimationFrame(tick);
-  }
-  function fill(el) {
-    if (el.dataset.ok) return;
-    el.dataset.ok = 1;
-    ol = el;
-    cur = -1;
-    sim = false;
-    stopSynth();
-    pg = el.closest(".pg");
-    bg = pg.querySelector(".bg");
-    el.innerHTML = TRACKS.map(function (x, i) {
-      return (
-        '<li style="--i:' +
-        i +
-        '"><button type="button" class="tk" data-i="' +
-        i +
-        '" aria-label="' +
-        esc(x.t) +
-        ", " +
-        esc(x.a) +
-        ", " +
-        esc(x.d) +
-        '"><span class="n">' +
-        ("0" + (i + 1)).slice(-2) +
-        '</span><span class="eqb" aria-hidden="true"><i></i><i></i><i></i></span><b>' +
-        esc(x.t) +
-        "</b><em>" +
-        esc(x.a) +
-        ' <small class="tk-g">&middot; ' +
-        esc(x.g || "") +
-        '</small></em><span class="d">' +
-        esc(x.d) +
-        "</span></button></li>"
+
+    shelfWrap.appendChild(shelfShadow);
+    shelfWrap.appendChild(shelfEl);
+    canvas.appendChild(shelfWrap);
+
+    stage.appendChild(canvas);
+    host.appendChild(stage);
+
+    /* ----- UI Updaters ----- */
+    function updateClock() {
+      var c = formatClock(new Date());
+      timeEl.textContent = c.time;
+      dateEl.textContent = c.date;
+    }
+
+    function applyShelfWindow() {
+      var vc = state.layout.visibleCount;
+      var start = state.windowStart;
+      var end = start + vc - 1;
+      for (var i = 0; i < spineBtns.length; i++) {
+        var visible = i >= start && i <= end;
+        spineBtns[i].hidden = !visible;
+        if (visible) spineBtns[i].removeAttribute("hidden");
+        else spineBtns[i].setAttribute("hidden", "");
+      }
+    }
+
+    function updateCoverRow(dragPx) {
+      var idx = state.focusIdx;
+      var extra = dragPx || 0;
+      for (var i = 0; i < coverBtns.length; i++) {
+        coverBtns[i].classList.toggle("is-focus", i === idx);
+      }
+      var focusCenter = idx * COVER_STEP + 22 + 60;
+      var tx = state.layout.wallW / 2 - focusCenter + extra;
+      rowTrack.style.transform = "translate3d(" + tx.toFixed(2) + "px, 0, 0)";
+      var active = DATA.ILLUSTRATED[idx];
+      if (active) {
+        capArtist.textContent = active.artist;
+        capTitle.textContent = active.title;
+        capYear.textContent = String(active.year);
+      }
+    }
+
+    function applyLayout() {
+      var L = computeLayout(window.innerWidth, window.innerHeight);
+      var prevCount = state.layout.visibleCount;
+      state.layout = L;
+
+      canvas.style.setProperty("--rw-scale", L.scale.toFixed(5));
+      wall.style.setProperty("--rw-wall-l", L.wallL.toFixed(2) + "px");
+      wall.style.setProperty("--rw-wall-t", L.wallT.toFixed(2) + "px");
+      wall.style.setProperty("--rw-wall-w", L.wallW.toFixed(2) + "px");
+      wall.style.setProperty("--rw-wall-h", L.wallH.toFixed(2) + "px");
+      wall.style.setProperty("--rw-assembly-scale", String(L.assemblyScale));
+      wall.style.setProperty("--rw-assembly-top", L.assemblyTop + "px");
+      wall.style.setProperty("--rw-assembly-shift-x", L.assemblyShiftX + "px");
+      wall.classList.toggle("is-compact", L.isCompact);
+      wall.classList.toggle("is-narrow", L.isNarrow);
+
+      shelfWrap.style.setProperty("--rw-ledge-l", L.ledgeL.toFixed(2) + "px");
+      shelfWrap.style.setProperty("--rw-ledge-w", L.ledgeW.toFixed(2) + "px");
+
+      if (L.visibleCount !== prevCount) {
+        state.windowStart = computeWindowStart(
+          L.visibleCount,
+          state.pulledIdx >= 0 ? state.pulledIdx : -1,
+          state.windowStart
+        );
+      } else {
+        state.windowStart = clamp(
+          state.windowStart,
+          0,
+          Math.max(0, TOTAL_SPINES - L.visibleCount)
+        );
+      }
+      applyShelfWindow();
+      updateCoverRow(0);
+    }
+
+    function syncToggleButtons(isShelf) {
+      wallToggleBtn.setAttribute("aria-pressed", isShelf ? "false" : "true");
+      shelfToggleBtn.setAttribute("aria-pressed", isShelf ? "true" : "false");
+    }
+
+    function setPlayingUI(on) {
+      state.playing = !!on;
+      wall.classList.toggle("is-playing", state.playing);
+      playBtn.setAttribute("aria-pressed", state.playing ? "true" : "false");
+      playBtn.setAttribute("aria-label", state.playing ? "Pause" : "Play");
+      vinylBtn.setAttribute("aria-pressed", state.playing ? "true" : "false");
+    }
+
+    function stopPlayback(immediate) {
+      synth.stop(!!immediate);
+      setPlayingUI(false);
+    }
+
+    function togglePlay() {
+      if (state.pulledIdx < 0) return;
+      if (state.playing) {
+        stopPlayback(false);
+      } else {
+        var rec = DATA.SHELF[state.pulledIdx];
+        if (!rec) return;
+        synth.start(rec.audio);
+        setPlayingUI(true);
+      }
+    }
+
+    function populatePulledRecord(rec) {
+      sleeveImg.src = rec.coverSrc;
+      sleeveImg.alt = rec.title + " by " + rec.artist;
+      vinylLabel.style.setProperty("--rw-label-color", rec.labelColor || rec.color);
+      titleArtist.textContent = rec.artist;
+      titleName.textContent = rec.title;
+      titleMeta.textContent = rec.grade + " · LP · €" + rec.price + " · " + rec.year;
+      playerThumb.src = rec.coverSrc;
+      playerSub.textContent = rec.title + " · " + rec.artist;
+      playerTrack.textContent = rec.firstTrack;
+    }
+
+    function computeSleeveDelta(spineEl) {
+      var sr = spineEl.getBoundingClientRect();
+      var tr = sleeveBtn.getBoundingClientRect();
+      var effScale = Math.max(0.1, (tr.width || 260) / 260);
+      var dx = (sr.left + sr.width / 2 - (tr.left + tr.width / 2)) / effScale;
+      var dy = (sr.top + sr.height / 2 - (tr.top + tr.height / 2)) / effScale;
+      var sx = clamp((sr.width || 17.4) / Math.max(1, tr.width || 260), 0.04, 1);
+      var sy = clamp((sr.height || 106) / Math.max(1, tr.height || 260), 0.1, 1);
+      return { dx: dx, dy: dy, sx: sx, sy: sy };
+    }
+
+    function markPulledSpine(idx) {
+      for (var i = 0; i < spineBtns.length; i++) {
+        spineBtns[i].classList.toggle("is-pulled", i === idx);
+      }
+    }
+
+    function pullRecord(shelfIdx) {
+      var target = clamp(shelfIdx, 0, DATA.SHELF.length - 1);
+      var rec = DATA.SHELF[target];
+      if (!rec) return;
+
+      clearPendingOps();
+      var myOp = state.opId;
+      stopPlayback(false);
+
+      // Synchronously ensure target spine is inside visible shelf window
+      state.windowStart = computeWindowStart(
+        state.layout.visibleCount,
+        target,
+        state.windowStart
       );
-    }).join("");
-    el.addEventListener("click", function (e) {
-      var b = e.target.closest(".tk");
-      if (b) pick(+b.dataset.i);
-    });
-    el.addEventListener("mousemove", function (e) {
-      var b = e.target.closest(".tk");
-      if (!b) return;
-      var r = b.getBoundingClientRect();
-      b.style.setProperty("--hx", e.clientX - r.left + "px");
-      b.style.setProperty("--hy", e.clientY - r.top + "px");
-    });
-    npBuild();
-    mark();
-    if (!reduce) {
-      dustInit();
-      last = performance.now();
-      if (!raf) raf = requestAnimationFrame(tick);
+      applyShelfWindow();
+
+      state.pulledIdx = target;
+      if (rec.kind === "illustrated" && rec.illustratedIndex >= 0) {
+        state.focusIdx = rec.illustratedIndex;
+        updateCoverRow(0);
+      }
+
+      markPulledSpine(target);
+      syncToggleButtons(true);
+      populatePulledRecord(rec);
+
+      wall.classList.add("is-shelf");
+      wall.classList.remove("is-vinyl-out", "is-details-in");
+      wall.classList.add("is-sleeve-visible");
+
+      var spineEl = spineBtns[target];
+      var reduced = isReduced();
+
+      if (reduced || typeof sleeveBtn.animate !== "function") {
+        wall.classList.add("is-vinyl-out", "is-details-in");
+        return;
+      }
+
+      var delta = computeSleeveDelta(spineEl);
+      var keyframes = [
+        {
+          offset: 0,
+          transform:
+            "translate(" +
+            delta.dx.toFixed(1) +
+            "px, " +
+            delta.dy.toFixed(1) +
+            "px) scale(" +
+            delta.sx.toFixed(4) +
+            ", " +
+            delta.sy.toFixed(4) +
+            ")",
+          filter: "brightness(0.7)",
+        },
+        {
+          offset: 0.48,
+          transform:
+            "translate(" +
+            (delta.dx * 0.22).toFixed(1) +
+            "px, " +
+            (delta.dy * 0.18).toFixed(1) +
+            "px) scale(0.25, 0.88)",
+          filter: "brightness(0.88)",
+        },
+        {
+          offset: 1,
+          transform: "translate(0px, 0px) scale(1, 1)",
+          filter: "brightness(1)",
+        },
+      ];
+
+      var anim = sleeveBtn.animate(keyframes, {
+        duration: 820,
+        easing: "cubic-bezier(0.3, 0.7, 0.2, 1)",
+        fill: "none",
+      });
+      state.activeAnim = anim;
+      anim.onfinish = function () {
+        if (state.opId !== myOp) return;
+        state.activeAnim = null;
+        wall.classList.add("is-vinyl-out", "is-details-in");
+      };
     }
-  }
-  function scan() {
-    if (ol && !ol.isConnected) {
-      au.pause();
-      stopSynth();
-      if (np && np.parentNode) np.parentNode.removeChild(np);
-      np = null;
-      ol = null;
-      pg = null;
-      bg = null;
-      cur = -1;
-      sim = false;
-      vel = 0;
+
+    function putBackRecord() {
+      if (state.pulledIdx < 0) return false;
+      var closingIdx = state.pulledIdx;
+      clearPendingOps();
+      var myOp = state.opId;
+      stopPlayback(false);
+
+      wall.classList.remove("is-vinyl-out", "is-details-in");
+      syncToggleButtons(false);
+
+      function finishPutBack() {
+        if (state.opId !== myOp) return;
+        state.activeAnim = null;
+        state.pulledIdx = -1;
+        wall.classList.remove("is-sleeve-visible", "is-shelf");
+        markPulledSpine(-1);
+      }
+
+      if (isReduced() || typeof sleeveBtn.animate !== "function") {
+        finishPutBack();
+        return true;
+      }
+
+      schedule(function () {
+        if (state.opId !== myOp) return;
+        var spineEl = spineBtns[closingIdx];
+        if (!spineEl || spineEl.hidden) {
+          finishPutBack();
+          return;
+        }
+        var delta = computeSleeveDelta(spineEl);
+        var keyframes = [
+          {
+            offset: 0,
+            transform: "translate(0px, 0px) scale(1, 1)",
+            filter: "brightness(1)",
+          },
+          {
+            offset: 0.48,
+            transform:
+              "translate(" +
+              (delta.dx * 0.24).toFixed(1) +
+              "px, " +
+              (delta.dy * 0.2).toFixed(1) +
+              "px) scale(0.25, 0.86)",
+            filter: "brightness(0.86)",
+          },
+          {
+            offset: 1,
+            transform:
+              "translate(" +
+              delta.dx.toFixed(1) +
+              "px, " +
+              delta.dy.toFixed(1) +
+              "px) scale(" +
+              delta.sx.toFixed(4) +
+              ", " +
+              delta.sy.toFixed(4) +
+              ")",
+            filter: "brightness(0.7)",
+          },
+        ];
+        var anim = sleeveBtn.animate(keyframes, {
+          duration: 520,
+          easing: "cubic-bezier(0.3, 0.7, 0.2, 1)",
+          fill: "none",
+        });
+        state.activeAnim = anim;
+        anim.onfinish = finishPutBack;
+      }, 220);
+
+      return true;
     }
-    var e = document.getElementById("plist");
-    if (e) fill(e);
+
+    function stepVisibleShelf(dir) {
+      if (state.pulledIdx < 0) return;
+      var vc = state.layout.visibleCount;
+      var start = state.windowStart;
+      var offset = state.pulledIdx - start;
+      if (offset < 0 || offset >= vc) offset = 0;
+      var nextOffset = (((offset + dir) % vc) + vc) % vc;
+      pullRecord(start + nextOffset);
+    }
+
+    function setFocus(nextIdx) {
+      var clamped = clamp(nextIdx, 0, DATA.ILLUSTRATED.length - 1);
+      if (clamped === state.focusIdx) return;
+      state.focusIdx = clamped;
+      updateCoverRow(0);
+    }
+
+    /* ----- Event Wiring ----- */
+    function onLogoutClick() {
+      stopPlayback(true);
+      if (typeof window.zkClosePage === "function") window.zkClosePage();
+    }
+
+    function onWallToggleClick() {
+      if (state.pulledIdx >= 0) putBackRecord();
+    }
+
+    function onShelfToggleClick() {
+      if (state.pulledIdx < 0) {
+        var focused = DATA.ILLUSTRATED[state.focusIdx];
+        if (focused) pullRecord(focused.shelfIndex);
+      }
+    }
+
+    // Cover Row drag (129px per step) + click focus/pull
+    var drag = {
+      active: false,
+      pointerId: null,
+      startX: 0,
+      startFocus: 5,
+      moved: false,
+      suppressClickUntil: 0,
+    };
+
+    function onRowPointerDown(e) {
+      if (state.pulledIdx >= 0) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      drag.active = true;
+      drag.pointerId = e.pointerId;
+      drag.startX = e.clientX;
+      drag.startFocus = state.focusIdx;
+      drag.moved = false;
+      drag.suppressClickUntil = 0;
+      rowClip.classList.add("is-dragging");
+      try {
+        if (typeof rowClip.setPointerCapture === "function" && e.pointerId !== undefined) {
+          rowClip.setPointerCapture(e.pointerId);
+        }
+      } catch (err) {}
+    }
+
+    function onRowPointerMove(e) {
+      if (!drag.active) return;
+      var scale = state.layout.scale || 1;
+      var dxCanvas = (e.clientX - drag.startX) / scale;
+      if (Math.abs(dxCanvas) > 6) drag.moved = true;
+      if (!drag.moved) return;
+      var stepDelta = Math.round(-dxCanvas / COVER_STEP);
+      var nextFocus = clamp(drag.startFocus + stepDelta, 0, DATA.ILLUSTRATED.length - 1);
+      var remainder = dxCanvas + stepDelta * COVER_STEP;
+      state.focusIdx = nextFocus;
+      updateCoverRow(clamp(remainder, -COVER_STEP * 0.45, COVER_STEP * 0.45));
+    }
+
+    function endDrag() {
+      if (!drag.active) return;
+      drag.active = false;
+      rowClip.classList.remove("is-dragging");
+      if (drag.moved) {
+        drag.suppressClickUntil = performance.now() + 60;
+      }
+      updateCoverRow(0);
+    }
+
+    function onRowClick(e) {
+      if (state.pulledIdx >= 0) return;
+      if (performance.now() < drag.suppressClickUntil) return;
+      var btn = e.target && e.target.closest ? e.target.closest(".rw-cover") : null;
+      if (!btn) return;
+      var idx = parseInt(btn.dataset.cover, 10);
+      if (isNaN(idx)) return;
+      if (idx === state.focusIdx) {
+        pullRecord(DATA.ILLUSTRATED[idx].shelfIndex);
+      } else {
+        setFocus(idx);
+      }
+    }
+
+    function onRowWheel(e) {
+      if (state.pulledIdx >= 0) return;
+      var dx = e.deltaX || 0;
+      var dy = e.deltaY || 0;
+      var primary = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+      if (Math.abs(primary) < 4) return;
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      var now = performance.now();
+      if (now < state.wheelLockedUntil) return;
+      state.wheelLockedUntil = now + 260;
+      setFocus(state.focusIdx + (primary > 0 ? 1 : -1));
+    }
+
+    function onShelfClick(e) {
+      var sp = e.target && e.target.closest ? e.target.closest(".rw-spine") : null;
+      if (!sp) return;
+      var idx = parseInt(sp.dataset.shelf, 10);
+      if (isNaN(idx)) return;
+      if (idx === state.pulledIdx) {
+        putBackRecord();
+      } else {
+        pullRecord(idx);
+      }
+    }
+
+    function onSleeveClick() {
+      putBackRecord();
+    }
+
+    function onVinylClick() {
+      togglePlay();
+    }
+
+    function onPlayClick() {
+      togglePlay();
+    }
+
+    function onPrevClick() {
+      stepVisibleShelf(-1);
+    }
+
+    function onNextClick() {
+      stepVisibleShelf(1);
+    }
+
+    function onKeyDown(e) {
+      if (pg.hidden || !pg.classList.contains("open")) return;
+      var key = e.key;
+      if (key === "ArrowLeft") {
+        if (typeof e.preventDefault === "function") e.preventDefault();
+        if (state.pulledIdx >= 0) stepVisibleShelf(-1);
+        else setFocus(state.focusIdx - 1);
+      } else if (key === "ArrowRight") {
+        if (typeof e.preventDefault === "function") e.preventDefault();
+        if (state.pulledIdx >= 0) stepVisibleShelf(1);
+        else setFocus(state.focusIdx + 1);
+      } else if (key === " " || e.code === "Space") {
+        if (state.pulledIdx < 0) return;
+        // Avoid double-toggle when keyboard focus is on a button that natively activates on Space
+        var tgt = e.target;
+        if (tgt && tgt.tagName === "BUTTON") return;
+        if (typeof e.preventDefault === "function") e.preventDefault();
+        togglePlay();
+      }
+    }
+
+    logoutBtn.addEventListener("click", onLogoutClick);
+    wallToggleBtn.addEventListener("click", onWallToggleClick);
+    shelfToggleBtn.addEventListener("click", onShelfToggleClick);
+    rowClip.addEventListener("pointerdown", onRowPointerDown);
+    rowClip.addEventListener("pointermove", onRowPointerMove);
+    rowClip.addEventListener("pointerup", endDrag);
+    rowClip.addEventListener("pointercancel", endDrag);
+    rowClip.addEventListener("click", onRowClick);
+    rowClip.addEventListener("wheel", onRowWheel, { passive: false });
+    shelfEl.addEventListener("click", onShelfClick);
+    sleeveBtn.addEventListener("click", onSleeveClick);
+    vinylBtn.addEventListener("click", onVinylClick);
+    playBtn.addEventListener("click", onPlayClick);
+    prevBtn.addEventListener("click", onPrevClick);
+    nextBtn.addEventListener("click", onNextClick);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", applyLayout, { passive: true });
+
+    var ro = null;
+    if (typeof window.ResizeObserver === "function") {
+      ro = new window.ResizeObserver(applyLayout);
+      ro.observe(stage);
+    }
+
+    // Two-stage Escape hook consumed by js/carousel.js
+    window.__zkMusicEscape = function () {
+      if (state.pulledIdx >= 0) {
+        putBackRecord();
+        return true;
+      }
+      return false;
+    };
+
+    // Initial render + 15s live clock
+    updateClock();
+    var clockInterval = setInterval(updateClock, 15000);
+    applyLayout();
+
+    /* ----- Deterministic Teardown Cleanup ----- */
+    return function cleanup() {
+      clearPendingOps();
+      clearInterval(clockInterval);
+      synth.destroy();
+      if (ro) {
+        try {
+          ro.disconnect();
+        } catch (e) {}
+      }
+      logoutBtn.removeEventListener("click", onLogoutClick);
+      wallToggleBtn.removeEventListener("click", onWallToggleClick);
+      shelfToggleBtn.removeEventListener("click", onShelfToggleClick);
+      rowClip.removeEventListener("pointerdown", onRowPointerDown);
+      rowClip.removeEventListener("pointermove", onRowPointerMove);
+      rowClip.removeEventListener("pointerup", endDrag);
+      rowClip.removeEventListener("pointercancel", endDrag);
+      rowClip.removeEventListener("click", onRowClick);
+      rowClip.removeEventListener("wheel", onRowWheel);
+      shelfEl.removeEventListener("click", onShelfClick);
+      sleeveBtn.removeEventListener("click", onSleeveClick);
+      vinylBtn.removeEventListener("click", onVinylClick);
+      playBtn.removeEventListener("click", onPlayClick);
+      prevBtn.removeEventListener("click", onPrevClick);
+      nextBtn.removeEventListener("click", onNextClick);
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", applyLayout);
+      document.body.classList.remove("rw-music-active");
+      delete window.__zkMusicEscape;
+      host.innerHTML = "";
+    };
   }
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
-  scan();
+
+  window.__zkMusicTestHooks = {
+    computeLayout: computeLayout,
+    computeWindowStart: computeWindowStart,
+    formatClock: formatClock,
+  };
+
+  if (window.ZK3D && typeof window.ZK3D.registerPage === "function") {
+    window.ZK3D.registerPage(1, mountRecordWall);
+  } else {
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.ZK3D && typeof window.ZK3D.registerPage === "function") {
+        window.ZK3D.registerPage(1, mountRecordWall);
+      }
+    });
+  }
 })();
