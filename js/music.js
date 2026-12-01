@@ -426,7 +426,9 @@
       opId: 0,
       activeAnim: null,
       timers: new Set(),
-      wheelLockedUntil: 0,
+      wheelAccum: 0,
+      wheelStepped: false,
+      lastWheelAt: 0,
     };
     state.windowStart = computeWindowStart(state.layout.visibleCount, -1, 0);
 
@@ -1091,6 +1093,7 @@
       startX: 0,
       startFocus: 5,
       moved: false,
+      lastEvent: null,
       suppressClickUntil: 0,
     };
 
@@ -1102,6 +1105,7 @@
       drag.startX = e.clientX;
       drag.startFocus = state.focusIdx;
       drag.moved = false;
+      drag.lastEvent = null;
       drag.suppressClickUntil = 0;
       rowClip.classList.add("is-dragging");
       try {
@@ -1112,21 +1116,47 @@
     }
 
     function onRowPointerMove(e) {
-      if (!drag.active) return;
+      if (!drag.active || e === drag.lastEvent) return;
+      if (
+        e.pointerId !== undefined &&
+        drag.pointerId !== undefined &&
+        e.pointerId !== drag.pointerId
+      )
+        return;
+      drag.lastEvent = e;
       var scale = state.layout.scale || 1;
       var dxCanvas = (e.clientX - drag.startX) / scale;
       if (Math.abs(dxCanvas) > 6) drag.moved = true;
       if (!drag.moved) return;
-      var stepDelta = Math.round(-dxCanvas / COVER_STEP);
-      var nextFocus = clamp(drag.startFocus + stepDelta, 0, DATA.ILLUSTRATED.length - 1);
-      var remainder = dxCanvas + stepDelta * COVER_STEP;
-      state.focusIdx = nextFocus;
-      updateCoverRow(clamp(remainder, -COVER_STEP * 0.45, COVER_STEP * 0.45));
+      var maxIdx = DATA.ILLUSTRATED.length - 1;
+      var rawPos = drag.startFocus - dxCanvas / COVER_STEP;
+      if (rawPos < 0) {
+        state.focusIdx = 0;
+        var overL = Math.min(28, -rawPos * 24);
+        updateCoverRow(overL);
+      } else if (rawPos > maxIdx) {
+        state.focusIdx = maxIdx;
+        var overR = Math.min(28, (rawPos - maxIdx) * 24);
+        updateCoverRow(-overR);
+      } else {
+        var nextFocus = clamp(Math.round(rawPos), 0, maxIdx);
+        var remainder = (nextFocus - rawPos) * COVER_STEP;
+        state.focusIdx = nextFocus;
+        updateCoverRow(clamp(remainder, -COVER_STEP * 0.45, COVER_STEP * 0.45));
+      }
     }
 
-    function endDrag() {
+    function endDrag(e) {
       if (!drag.active) return;
+      if (
+        e &&
+        e.pointerId !== undefined &&
+        drag.pointerId !== undefined &&
+        e.pointerId !== drag.pointerId
+      )
+        return;
       drag.active = false;
+      drag.lastEvent = null;
       rowClip.classList.remove("is-dragging");
       if (drag.moved) {
         drag.suppressClickUntil = performance.now() + 60;
@@ -1153,12 +1183,20 @@
       var dx = e.deltaX || 0;
       var dy = e.deltaY || 0;
       var primary = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
-      if (Math.abs(primary) < 4) return;
+      if (primary === 0) return;
       if (typeof e.preventDefault === "function") e.preventDefault();
       var now = performance.now();
-      if (now < state.wheelLockedUntil) return;
-      state.wheelLockedUntil = now + 260;
-      setFocus(state.focusIdx + (primary > 0 ? 1 : -1));
+      if (now - state.lastWheelAt > 160) {
+        state.wheelAccum = 0;
+        state.wheelStepped = false;
+      }
+      state.lastWheelAt = now;
+      if (state.wheelStepped) return;
+      state.wheelAccum += primary;
+      if (Math.abs(state.wheelAccum) >= 18) {
+        setFocus(state.focusIdx + (state.wheelAccum > 0 ? 1 : -1));
+        state.wheelStepped = true;
+      }
     }
 
     function onShelfClick(e) {
@@ -1205,7 +1243,7 @@
         if (state.pulledIdx >= 0 && !state.closing) stepVisibleShelf(1);
         else setFocus(state.focusIdx + 1);
       } else if (key === " " || e.code === "Space") {
-        if (state.pulledIdx < 0 || state.closing) return;
+        if (e.repeat || state.pulledIdx < 0 || state.closing) return;
         // Avoid double-toggle when keyboard focus is on a button that natively activates on Space
         var tgt = e.target;
         if (tgt && tgt.tagName === "BUTTON") return;
@@ -1221,6 +1259,9 @@
     rowClip.addEventListener("pointermove", onRowPointerMove);
     rowClip.addEventListener("pointerup", endDrag);
     rowClip.addEventListener("pointercancel", endDrag);
+    window.addEventListener("pointermove", onRowPointerMove, { passive: true });
+    window.addEventListener("pointerup", endDrag, { passive: true });
+    window.addEventListener("pointercancel", endDrag, { passive: true });
     rowClip.addEventListener("click", onRowClick);
     rowClip.addEventListener("wheel", onRowWheel, { passive: false });
     shelfEl.addEventListener("click", onShelfClick);
@@ -1238,7 +1279,10 @@
       ro.observe(stage);
     }
 
-    // Two-stage Escape hook consumed by js/carousel.js
+    // Two-stage Escape & immediate switchPage mute hooks consumed by js/carousel.js
+    window.__zkMusicStop = function () {
+      stopPlayback(true);
+    };
     window.__zkMusicEscape = function () {
       if (state.closing) {
         finishPutBackNow();
@@ -1274,6 +1318,9 @@
       rowClip.removeEventListener("pointermove", onRowPointerMove);
       rowClip.removeEventListener("pointerup", endDrag);
       rowClip.removeEventListener("pointercancel", endDrag);
+      window.removeEventListener("pointermove", onRowPointerMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
       rowClip.removeEventListener("click", onRowClick);
       rowClip.removeEventListener("wheel", onRowWheel);
       shelfEl.removeEventListener("click", onShelfClick);
@@ -1285,6 +1332,7 @@
       document.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", applyLayout);
       document.body.classList.remove("rw-music-active");
+      delete window.__zkMusicStop;
       delete window.__zkMusicEscape;
       host.innerHTML = "";
     };

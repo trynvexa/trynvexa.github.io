@@ -24,6 +24,7 @@ html[data-rtl="1"] .pg.p1.open {
   --pink: #17181c;
   background: #e9e9ec !important;
   color: #17181c !important;
+  color-scheme: light !important;
   overflow: hidden !important;
   padding: 0 !important;
   margin: 0;

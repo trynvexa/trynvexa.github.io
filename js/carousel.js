@@ -1583,6 +1583,7 @@
   };
   function switchPage(d) {
     if (cur < 0 || switching) return;
+    if (cur === 1 && window.__zkMusicStop) window.__zkMusicStop();
     switching = true;
     var i = (((cur + d) % n) + n) % n;
     pgb.style.transition = "opacity .14s ease";

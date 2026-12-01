@@ -193,10 +193,20 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
+  function relLuminance(rgb) {
+    var lin = rgb.map(function (c) {
+      var v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  }
+
+  var LUM_INK = relLuminance([23, 24, 28]);
+  var LUM_CREAM = relLuminance([246, 243, 236]);
+  var LUM_CUTOFF = Math.sqrt((LUM_INK + 0.05) * (LUM_CREAM + 0.05)) - 0.05;
+
   function isLightColor(hex) {
-    var rgb = parseHex(hex);
-    var lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-    return lum > 0.58;
+    return relLuminance(parseHex(hex)) > LUM_CUTOFF;
   }
 
   function shadeColor(hex, delta) {
