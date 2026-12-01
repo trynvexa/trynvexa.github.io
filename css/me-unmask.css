@@ -1,0 +1,1321 @@
+/* ==========================================================================
+   me-unmask.css — ZIKRI Unmask Trail Hero (Page p2)
+   Strictly scoped under .pg.p2 and body.mu-active. Zero global bleed.
+   Immune to global [data-theme="dark"] and [data-rtl="1"] layout flipping.
+   ========================================================================== */
+
+@keyframes muLetterFlicker {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes muGhostJump {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20%,
+  80% {
+    transform: translate(-6px, -4px);
+  }
+}
+
+@keyframes muSliceIn {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--dx, 80px));
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(calc(var(--dx, 80px) * -0.25));
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes muModelReveal {
+  0% {
+    opacity: 0;
+    filter: brightness(1.9) contrast(0.6) drop-shadow(0 20px 38px rgba(17, 16, 18, 0));
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1) contrast(1) drop-shadow(0 20px 38px rgba(17, 16, 18, 0.14));
+  }
+}
+
+/* Lock body scroll while Me (p2) is open */
+body.mu-active {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+/* ==========================================================================
+   Page p2 Shell Lock, Colour Tokens & #veil / #pgb Transition Bypass
+   ========================================================================== */
+.pg.p2,
+html[data-theme="dark"] .pg.p2 {
+  --mu-bg: #e6e8ea;
+  --mu-soft: #cbd7d7;
+  --mu-mid: #4d4a4e;
+  --mu-ink: #111012;
+  --mu-red: #e0313f;
+  --mu-panel: #1b1c1f;
+  --mu-panel-fg: #e9eaec;
+  --s: 1;
+  --fx: 0px;
+  --fy: 0px;
+  --k: 1;
+  --colw: 240px;
+  --clx: 0px;
+  --crx: 0px;
+  --tagx: 0px;
+  --wm-fs: 356px;
+  --wm-l: 70px;
+  --wm-t: 94px;
+  --hint-top: 210px;
+  --px-chev: 0px;
+  --py-chev: 0px;
+  --px-tags: 0px;
+  --py-tags: 0px;
+  --px-deco: 0px;
+  --py-deco: 0px;
+  --px-wm: 0px;
+  --py-wm: 0px;
+  --px-glass: 0px;
+  --py-glass: 0px;
+  --px-tex: 0px;
+  --py-tex: 0px;
+  --px-hud: 0px;
+  --py-hud: 0px;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: var(--mu-bg) !important;
+  color: var(--mu-ink) !important;
+  color-scheme: light !important;
+  font-family:
+    "Sora",
+    system-ui,
+    -apple-system,
+    sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Bypass portfolio card-photo veil and 0.32s pgb fade delay so #muLd plays from 0ms */
+.pg.p2 > .veil {
+  display: none !important;
+}
+
+.pg.p2 > .pgb {
+  position: relative !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  display: block !important;
+  overflow: hidden !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+
+.pg.p2 > .pgb > .bg,
+.pg.p2 > .pgb > .bk,
+.pg.p2 > .pgb > .pnav,
+.pg.p2 #zkBar {
+  display: none !important;
+}
+
+.pg.p2 .bd {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.pg.p2 .bd > * {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* ==========================================================================
+   Root Stage & RTL Guard
+   ========================================================================== */
+.pg.p2 .me-unmask,
+html[data-rtl="1"] .pg.p2 .me-unmask {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--mu-bg);
+  color: var(--mu-ink);
+  direction: ltr !important;
+  text-align: left !important;
+  font-family:
+    "Sora",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.pg.p2 .me-unmask.is-hover-piece {
+  cursor: pointer;
+}
+
+.pg.p2 .me-unmask *,
+.pg.p2 .me-unmask *::before,
+.pg.p2 .me-unmask *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Layer 1: Marching-Squares Topographic Contour Texture
+   ========================================================================== */
+.pg.p2 .mu-tex {
+  position: absolute;
+  inset: -24px;
+  z-index: 1;
+  pointer-events: none;
+  background: url("../assets/me/contour.svg") center / 100% 100% no-repeat;
+  opacity: 0.6;
+  -webkit-mask-image: radial-gradient(ellipse 48% 58% at 50% 46%, transparent 35%, #000 80%);
+  mask-image: radial-gradient(ellipse 48% 58% at 50% 46%, transparent 35%, #000 80%);
+  translate: var(--px-tex) var(--py-tex);
+  will-change: translate;
+}
+
+/* ==========================================================================
+   Layer 2: 1440x900 Design Frame (Chevrons, Wordmark, Model, Deco, Kit Tags)
+   ========================================================================== */
+.pg.p2 .mu-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+  transform: translate(var(--fx), var(--fy)) scale(var(--s));
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Chevrons */
+.pg.p2 .mu-chev {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  overflow: visible;
+  fill: var(--mu-red);
+  pointer-events: none;
+  z-index: 1;
+  translate: var(--px-chev) var(--py-chev);
+  will-change: transform, translate, opacity;
+}
+
+.pg.p2 .mu-chev-tr {
+  transform: translateX(var(--crx));
+}
+
+.pg.p2 .mu-chev-l {
+  transform: translateX(var(--clx));
+}
+
+.pg.p2 .me-unmask.tier-S .mu-chev-tr,
+.pg.p2 .me-unmask.tier-P .mu-chev-tr {
+  clip-path: inset(0 -2000px -2000px -2000px);
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-chev-l {
+  opacity: 0;
+  transform: translateX(calc(var(--clx) - 420px));
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-chev-tr {
+  opacity: 0;
+  transform: translateX(calc(var(--crx) + 420px));
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-chev.is-in {
+  opacity: 1;
+  transition:
+    transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-chev-l.is-in {
+  transform: translateX(var(--clx));
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-chev-tr.is-in {
+  transform: translateX(var(--crx));
+}
+
+/* Monumental Wordmark "ZIKRI" */
+.pg.p2 .mu-wm {
+  position: absolute;
+  left: var(--wm-l);
+  top: var(--wm-t);
+  z-index: 2;
+  font-family: "Archivo", "Arial Black", sans-serif;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings:
+    "wdth" 125,
+    "wght" 900;
+  font-size: var(--wm-fs);
+  line-height: 1;
+  letter-spacing: 0.015em;
+  color: var(--mu-ink);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: var(--px-wm) var(--py-wm);
+  will-change: translate;
+}
+
+.pg.p2 .mu-band {
+  display: block;
+  position: relative;
+  z-index: 1;
+  color: var(--mu-ink);
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-band {
+  opacity: 0;
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-band.is-on,
+.pg.p2 .me-unmask.is-done .mu-band {
+  opacity: 1;
+}
+
+.pg.p2 .mu-slice {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  color: var(--mu-ink);
+  clip-path: inset(
+    calc(var(--j, 0) * 16.6667%) 0 calc((5 - var(--j, 0)) * 16.6667%) 0
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pg.p2 .mu-slice.is-go {
+  animation: muSliceIn 360ms steps(5) both;
+}
+
+/* Frosted Glass Panels inside Wordmark (em-sized, stacked parallax) */
+.pg.p2 .mu-glass {
+  position: absolute;
+  z-index: 3;
+  background: rgba(232, 234, 236, 0.34);
+  -webkit-backdrop-filter: blur(11px) saturate(110%);
+  backdrop-filter: blur(11px) saturate(110%);
+  pointer-events: none;
+  translate: var(--px-glass) var(--py-glass);
+  will-change: translate, transform, opacity;
+}
+
+/* g1: lower horizontal strip over Z, fading softly to the right */
+.pg.p2 .mu-g1 {
+  left: 0.02em;
+  top: 0.626em;
+  width: 0.94em;
+  height: 0.255em;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-right: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, #000 80%, transparent);
+}
+
+/* g2: chamfered frosted glass over RI with 1px white bevel & right diagonal hatch */
+.pg.p2 .mu-g2 {
+  left: 2.66em;
+  top: 0.568em;
+  width: 0.86em;
+  height: 0.49em;
+  clip-path: polygon(0.11em 0, 100% 0, 100% 100%, 0 100%, 0 0.11em);
+  border-right: 1px solid rgba(255, 255, 255, 0.75);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.pg.p2 .mu-g2-edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pg.p2 .mu-g2-hatch {
+  position: absolute;
+  right: 0.045em;
+  top: 0.04em;
+  width: 0.028em;
+  height: 0.41em;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.95) 0 2px,
+    transparent 2px 6px
+  );
+  pointer-events: none;
+}
+
+/* Model Stage (Zikri Portrait & WebGL Unmask Canvas) */
+.pg.p2 .mu-model {
+  position: absolute;
+  left: 0;
+  top: -28px;
+  width: 1440px;
+  height: 956px;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 20px 38px rgba(17, 16, 18, 0.14));
+  will-change: opacity, filter;
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-model {
+  opacity: 0;
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-model.is-in {
+  animation: muModelReveal 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.pg.p2 .me-unmask.is-done .mu-model {
+  opacity: 1;
+}
+
+.pg.p2 .mu-img,
+.pg.p2 .mu-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.pg.p2 .mu-img {
+  object-fit: fill;
+}
+
+.pg.p2 .mu-gl {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.pg.p2 .mu-model.gl .mu-gl {
+  opacity: 1;
+}
+
+.pg.p2 .mu-model.gl .mu-img {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Decorative Hairlines, Leader Lines & Crosshairs */
+.pg.p2 .mu-deco {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  overflow: visible;
+  z-index: 4;
+  pointer-events: none;
+  translate: var(--px-deco) var(--py-deco);
+  will-change: translate, opacity, transform;
+}
+
+.pg.p2 .mu-deco path,
+.pg.p2 .mu-deco line,
+.pg.p2 .mu-deco circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.pg.p2 .mu-tag-lines {
+  transform: translateX(var(--tagx));
+}
+
+/* Kit Tags & Corner Brackets */
+.pg.p2 .mu-tags {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  z-index: 5;
+  pointer-events: none;
+  translate: var(--px-tags) var(--py-tags);
+  will-change: translate;
+}
+
+.pg.p2 .mu-tags-shift {
+  position: absolute;
+  inset: 0;
+  transform: translateX(var(--tagx));
+  pointer-events: none;
+}
+
+.pg.p2 .mu-tag {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: max(24px, calc(24px / var(--s)));
+  min-height: 24px;
+  padding: 0 0.64em;
+  border: 0;
+  background: var(--mu-red);
+  color: #ffffff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: max(11px, calc(11px / var(--s)));
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% 100%,
+    5px 100%,
+    0 calc(100% - 5px)
+  );
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    filter 180ms ease;
+}
+
+.pg.p2 .mu-tag:hover,
+.pg.p2 .mu-tag:focus-visible {
+  background: #c82230;
+  filter: brightness(1.06);
+  outline: none;
+}
+
+.pg.p2 .mu-tag-1 {
+  left: 288px;
+  top: 400px;
+}
+
+.pg.p2 .mu-tag-2 {
+  left: 262px;
+  top: 454px;
+}
+
+.pg.p2 .mu-brackets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pg.p2 .mu-br {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.pg.p2 .mu-br-tl {
+  border-top: 1px solid var(--mu-mid);
+  border-left: 1px solid var(--mu-mid);
+}
+
+.pg.p2 .mu-br-br {
+  border-right: 1px solid var(--mu-mid);
+  border-bottom: 1px solid var(--mu-mid);
+}
+
+.pg.p2 .mu-br-1a {
+  left: 281px;
+  top: 393px;
+}
+
+.pg.p2 .mu-br-1b {
+  left: 416px;
+  top: 420px;
+}
+
+.pg.p2 .mu-br-2a {
+  left: 255px;
+  top: 447px;
+}
+
+.pg.p2 .mu-br-2b {
+  left: 438px;
+  top: 474px;
+}
+
+.pg.p2 .me-unmask.no-tags .mu-tags,
+.pg.p2 .me-unmask.no-tags .mu-tag-lines {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Layer 3: Viewport HUD (Logo, Nav Pill, Copy Card, Hint Panel)
+   ========================================================================== */
+.pg.p2 .mu-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Top-Left Dark Chamfered Logo Chip (Returns Home) */
+.pg.p2 .mu-logo {
+  position: absolute;
+  left: max(16px, calc(38px * var(--k)));
+  top: max(14px, calc(22px * var(--k)));
+  width: max(44px, calc(62px * var(--k)));
+  height: max(24px, calc(24px * var(--k)));
+  min-width: 44px;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: var(--mu-panel);
+  clip-path: polygon(
+    5px 0,
+    100% 0,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    0 100%,
+    0 5px
+  );
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.pg.p2 .mu-logo i {
+  display: block;
+  width: 5px;
+  height: 9px;
+  background: var(--mu-red);
+  transform: skewX(-20deg);
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pg.p2 .mu-logo:hover,
+.pg.p2 .mu-logo:focus-visible {
+  background: #27292e;
+  outline: none;
+}
+
+.pg.p2 .mu-logo:hover i {
+  transform: skewX(-20deg) scaleY(1.16);
+}
+
+/* Centered Frosted Nav Pill */
+.pg.p2 .mu-nav {
+  position: absolute;
+  left: 50%;
+  top: max(12px, calc(18px * var(--k)));
+  transform: translateX(-50%);
+  height: max(28px, calc(32px * var(--k)));
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: max(18px, calc(44px * var(--k)));
+  padding: 0 max(14px, calc(22px * var(--k)));
+  border: 1px solid rgba(17, 16, 18, 0.16);
+  border-radius: 0 0 8px 8px;
+  background: rgba(240, 241, 242, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.pg.p2 .mu-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 7px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--mu-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: max(11px, calc(10px * var(--k)));
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.pg.p2 .mu-nav-btn:hover,
+.pg.p2 .mu-nav-btn:focus-visible {
+  color: var(--mu-red);
+  outline: none;
+}
+
+/* Bottom-Right Frosted Copy Card */
+.pg.p2 .mu-card {
+  position: absolute;
+  right: max(16px, calc(42px * var(--k)));
+  bottom: max(16px, calc(67px * var(--k)));
+  width: min(calc(100vw - 32px), max(250px, calc(435px * var(--k))));
+  padding: max(14px, calc(31px * var(--k))) max(14px, calc(24px * var(--k)))
+    max(16px, calc(55px * var(--k))) max(16px, calc(37px * var(--k)));
+  background: rgba(236, 238, 240, 0.5);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+  pointer-events: auto;
+  translate: var(--px-hud) var(--py-hud);
+  will-change: translate, transform, opacity;
+}
+
+.pg.p2 .mu-card[dir="rtl"] {
+  direction: rtl;
+  text-align: start;
+}
+
+.pg.p2 .mu-card-ch {
+  position: absolute;
+  top: max(12px, calc(16px * var(--k)));
+  right: max(12px, calc(16px * var(--k)));
+  width: max(16px, calc(24px * var(--k)));
+  height: max(16px, calc(24px * var(--k)));
+  color: var(--mu-mid);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.pg.p2 .mu-card[dir="rtl"] .mu-card-ch {
+  right: auto;
+  left: max(12px, calc(16px * var(--k)));
+}
+
+.pg.p2 .mu-eyebrow {
+  margin: 0 0 max(8px, calc(10px * var(--k))) 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: max(11px, calc(10.5px * var(--k)));
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mu-mid);
+}
+
+.pg.p2 .mu-headline {
+  margin: 0;
+  font-family: "Sora", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: max(17px, calc(33px * var(--k)));
+  line-height: 1.09;
+  letter-spacing: -0.025em;
+  color: var(--mu-ink);
+}
+
+/* Bottom-Left Dark Hint Panel */
+.pg.p2 .mu-hint {
+  position: absolute;
+  left: max(16px, calc(40px * var(--k)));
+  bottom: max(16px, calc(55px * var(--k)));
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  min-width: min(calc(100vw - 32px), calc(418px * var(--k)));
+  padding: max(10px, calc(20px * var(--k))) max(14px, calc(20px * var(--k)))
+    max(10px, calc(20px * var(--k))) max(34px, calc(56px * var(--k)));
+  background: var(--mu-panel);
+  color: var(--mu-panel-fg);
+  clip-path: polygon(
+    12px 0,
+    100% 0,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%,
+    0 12px
+  );
+  pointer-events: auto;
+  translate: var(--px-hud) var(--py-hud);
+  will-change: translate, transform, opacity;
+}
+
+.pg.p2 .mu-hint[dir="rtl"] {
+  direction: rtl;
+  text-align: start;
+}
+
+.pg.p2 .mu-hint-hatch {
+  position: absolute;
+  left: max(10px, calc(18px * var(--k)));
+  top: 8px;
+  bottom: 8px;
+  width: max(8px, calc(12px * var(--k)));
+  background: repeating-linear-gradient(
+    -45deg,
+    #e9eaec 0 2px,
+    transparent 2px 5px
+  );
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.pg.p2 .mu-hint-line {
+  display: block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: max(11px, calc(10.5px * var(--k)));
+  line-height: 1.7;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--mu-panel-fg);
+}
+
+.pg.p2 .mu-hint-l2 {
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   Tier S (Short Landscape) & Tier P (Portrait) Responsive HUD Overrides
+   ========================================================================== */
+.pg.p2 .me-unmask.tier-S .mu-card {
+  left: 16px;
+  top: 56px;
+  right: auto;
+  bottom: auto;
+  width: var(--colw);
+  padding: 12px 14px 16px 14px;
+}
+
+.pg.p2 .me-unmask.tier-S .mu-headline {
+  font-size: 16px;
+}
+
+.pg.p2 .me-unmask.tier-S .mu-hint {
+  left: 16px;
+  bottom: 14px;
+  width: var(--colw);
+  min-width: 0;
+  max-width: var(--colw);
+  padding: 10px 12px 10px 30px;
+}
+
+.pg.p2 .me-unmask.tier-S .mu-hint-hatch {
+  left: 10px;
+  width: 8px;
+}
+
+.pg.p2 .me-unmask.tier-S .mu-hint-line {
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.pg.p2 .me-unmask.tier-P .mu-nav {
+  left: auto;
+  right: 16px;
+  transform: none;
+  border-radius: 8px;
+  gap: 16px;
+  padding: 0 14px;
+}
+
+.pg.p2 .me-unmask.tier-P .mu-card {
+  left: 16px;
+  right: 16px;
+  top: 64px;
+  bottom: auto;
+  width: auto;
+  max-width: none;
+  padding: 14px 16px 18px 18px;
+}
+
+.pg.p2 .me-unmask.tier-P .mu-hint {
+  left: 16px;
+  right: 16px;
+  top: var(--hint-top);
+  bottom: auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  padding: 10px 14px 10px 34px;
+}
+
+.pg.p2 .me-unmask.tier-P .mu-hint-hatch {
+  left: 12px;
+  width: 9px;
+}
+
+@media (max-width: 420px) {
+  .pg.p2 .mu-hint-line {
+    white-space: normal;
+    line-height: 1.45;
+  }
+}
+
+/* ==========================================================================
+   Layer 4: Hover Tooltip (#muTip) & Spec Card (#muSpec)
+   ========================================================================== */
+.pg.p2 .mu-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  will-change: transform, opacity;
+}
+
+.pg.p2 .mu-tip.on {
+  opacity: 1;
+}
+
+.pg.p2 .mu-tip[dir="rtl"] {
+  direction: rtl;
+  text-align: start;
+}
+
+.pg.p2 .mu-tip-name {
+  display: inline-block;
+  padding: 5px 8px;
+  background: var(--mu-red);
+  color: #ffffff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pg.p2 .mu-tip-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: var(--mu-panel);
+  color: var(--mu-panel-fg);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pg.p2 .mu-tip-sub em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--mu-red);
+}
+
+.pg.p2 .mu-spec {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 35;
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  padding: 16px 18px;
+  background: var(--mu-panel);
+  color: var(--mu-panel-fg);
+  clip-path: polygon(
+    12px 0,
+    100% 0,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%,
+    0 12px
+  );
+  box-shadow: 0 22px 48px rgba(9, 9, 10, 0.34);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition:
+    opacity 200ms ease,
+    transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.pg.p2 .mu-spec.on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.pg.p2 .mu-spec[dir="rtl"] {
+  direction: rtl;
+  text-align: start;
+}
+
+.pg.p2 .mu-spec-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pg.p2 .mu-spec-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.pg.p2 .mu-spec-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  background: var(--mu-red);
+}
+
+.pg.p2 .mu-spec-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--mu-panel-fg);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.pg.p2 .mu-spec-close:hover,
+.pg.p2 .mu-spec-close:focus-visible {
+  background: var(--mu-red);
+  color: #ffffff;
+  outline: none;
+}
+
+.pg.p2 .mu-spec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pg.p2 .mu-spec-list li {
+  padding: 9px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mu-panel-fg);
+}
+
+.pg.p2 .mu-spec-list li:last-child {
+  padding-bottom: 2px;
+}
+
+/* ==========================================================================
+   Accessible Screen-Reader / Keyboard Hotspot Nav
+   ========================================================================== */
+.pg.p2 .mu-sr-pieces {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pg.p2 .mu-sr-pieces:focus-within {
+  position: fixed;
+  left: 16px;
+  top: 56px;
+  z-index: 40;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  background: var(--mu-panel);
+  pointer-events: auto;
+}
+
+.pg.p2 .mu-sr-btn {
+  min-height: 28px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--mu-panel);
+  color: #ffffff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pg.p2 .mu-sr-btn:focus-visible {
+  border-color: var(--mu-red);
+  background: var(--mu-red);
+  outline: none;
+}
+
+/* ==========================================================================
+   Opening Reveal Guard (.mu-rv)
+   ========================================================================== */
+.pg.p2 .me-unmask.mu-anim .mu-rv {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-rv.mu-rv-card,
+.pg.p2 .me-unmask.mu-anim .mu-rv.mu-rv-hint {
+  transform: translateY(14px);
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-rv.mu-nav {
+  transform: translateX(-50%);
+}
+
+.pg.p2 .me-unmask.tier-P.mu-anim .mu-rv.mu-nav {
+  transform: none;
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-rv.is-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 900ms cubic-bezier(0.16, 0.84, 0.24, 1),
+    transform 900ms cubic-bezier(0.16, 0.84, 0.24, 1);
+}
+
+.pg.p2 .me-unmask.mu-anim .mu-rv.mu-nav.is-in {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition: opacity 900ms cubic-bezier(0.16, 0.84, 0.24, 1);
+}
+
+.pg.p2 .me-unmask.tier-P.mu-anim .mu-rv.mu-nav.is-in {
+  transform: none;
+}
+
+.pg.p2 .me-unmask.is-done .mu-rv {
+  opacity: 1;
+  transform: none;
+}
+
+.pg.p2 .me-unmask.is-done .mu-rv.mu-nav {
+  transform: translateX(-50%);
+}
+
+.pg.p2 .me-unmask.tier-P.is-done .mu-rv.mu-nav {
+  transform: none;
+}
+
+/* ==========================================================================
+   Layer 5: 10-Strip Slice-Glitch Pixel Loader (#muLd)
+   ========================================================================== */
+.pg.p2 .mu-ld {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.pg.p2 .mu-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--i, 0) * 10%);
+  height: 10.25%;
+  background: #09090a;
+  will-change: transform;
+  transition: transform 260ms cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.pg.p2 .mu-ld.is-wipe .mu-strip {
+  transform: translateX(var(--dir, -104%));
+}
+
+.pg.p2 .mu-ld-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-weight: 400;
+  font-size: clamp(34px, 6vw, 72px);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--mu-red);
+  transition: opacity 70ms ease;
+}
+
+.pg.p2 .mu-ld.is-fade .mu-ld-word,
+.pg.p2 .mu-ld.is-fade .mu-ld-bar {
+  opacity: 0;
+}
+
+.pg.p2 .mu-ld-ch {
+  position: relative;
+  display: inline-block;
+  opacity: 0;
+  animation: muLetterFlicker 200ms steps(4) var(--d, 40ms) both;
+}
+
+.pg.p2 .mu-ld-ch.is-first::before {
+  content: attr(data-ch);
+  position: absolute;
+  left: -0.32em;
+  top: -0.18em;
+  color: rgba(224, 49, 63, 0.35);
+  pointer-events: none;
+  animation: muGhostJump 120ms steps(2) 300ms both;
+}
+
+.pg.p2 .mu-ld-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 3px;
+  background: var(--mu-red);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition:
+    transform 420ms cubic-bezier(0.3, 0.6, 0.3, 1),
+    opacity 70ms ease;
+}
+
+.pg.p2 .mu-ld-bar.is-mid {
+  transform: scaleX(0.8);
+}
+
+.pg.p2 .mu-ld-bar.is-full {
+  transform: scaleX(1);
+  transition:
+    transform 90ms linear,
+    opacity 70ms ease;
+}
+
+/* ==========================================================================
+   Reduced Motion Override
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .pg.p2 .mu-ld {
+    display: none !important;
+  }
+
+  .pg.p2 .mu-slice {
+    display: none !important;
+  }
+
+  .pg.p2 .me-unmask.mu-anim .mu-band,
+  .pg.p2 .me-unmask.mu-anim .mu-model,
+  .pg.p2 .me-unmask.mu-anim .mu-chev,
+  .pg.p2 .me-unmask.mu-anim .mu-rv {
+    opacity: 1 !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pg.p2 .me-unmask.mu-anim .mu-chev-l {
+    transform: translateX(var(--clx)) !important;
+  }
+
+  .pg.p2 .me-unmask.mu-anim .mu-chev-tr {
+    transform: translateX(var(--crx)) !important;
+  }
+
+  .pg.p2 .me-unmask.mu-anim .mu-rv {
+    transform: none !important;
+  }
+
+  .pg.p2 .me-unmask.mu-anim .mu-rv.mu-nav {
+    transform: translateX(-50%) !important;
+  }
+
+  .pg.p2 .me-unmask.tier-P.mu-anim .mu-rv.mu-nav {
+    transform: none !important;
+  }
+
+  .pg.p2 .mu-tip,
+  .pg.p2 .mu-spec {
+    transition: none !important;
+  }
+
+  .pg.p2 .mu-spec {
+    transform: none !important;
+  }
+}
