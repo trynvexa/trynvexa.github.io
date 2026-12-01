@@ -70,6 +70,26 @@ html[data-rtl="1"] .pg.p1.open {
   transition: none !important;
 }
 
+/* Explicit RTL override beating css/pages.css html[data-rtl="1"] .bd h2/p rules */
+html[data-rtl="1"] .pg.p1 .bd h1,
+html[data-rtl="1"] .pg.p1 .bd h2,
+html[data-rtl="1"] .pg.p1 .bd h3,
+html[data-rtl="1"] .pg.p1 .bd p,
+html[data-rtl="1"] .pg.p1 .bd span,
+html[data-rtl="1"] .pg.p1 .bd button {
+  direction: ltr;
+}
+
+html[data-rtl="1"] .pg.p1 .bd .rw-title-artist,
+html[data-rtl="1"] .pg.p1 .bd .rw-title-name,
+html[data-rtl="1"] .pg.p1 .bd .rw-title-meta {
+  text-align: left;
+}
+
+html[data-rtl="1"] .pg.p1 .bd .rw-hint {
+  text-align: center;
+}
+
 .pg.p1 *,
 .pg.p1 *::before,
 .pg.p1 *::after {
@@ -374,15 +394,17 @@ html[data-rtl="1"] .pg.p1.open {
   position: absolute;
   left: 0;
   right: 0;
-  top: 158px;
+  top: var(--rw-row-top, 158px);
   height: 250px;
   overflow: hidden;
   cursor: grab;
   z-index: 5;
   touch-action: pan-y;
+  visibility: visible;
   transition:
     opacity 0.45s var(--rw-ease),
-    transform 0.45s var(--rw-ease);
+    transform 0.45s var(--rw-ease),
+    visibility 0s linear 0s;
 }
 
 .pg.p1 .rw-row-clip.is-dragging {
@@ -393,6 +415,11 @@ html[data-rtl="1"] .pg.p1.open {
   opacity: 0;
   transform: translateY(18px);
   pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.45s var(--rw-ease),
+    transform 0.45s var(--rw-ease),
+    visibility 0s linear 0.45s;
 }
 
 .pg.p1 .rw-row-track {
@@ -502,9 +529,11 @@ html[data-rtl="1"] .pg.p1.open {
   transform: translateX(0);
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
   transition:
     transform 0.8s var(--rw-ease),
-    opacity 0.22s ease;
+    opacity 0.22s ease,
+    visibility 0s linear 0.22s;
   z-index: 1;
 }
 
@@ -512,6 +541,11 @@ html[data-rtl="1"] .pg.p1.open {
   transform: translateX(128px);
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
+  transition:
+    transform 0.8s var(--rw-ease),
+    opacity 0.22s ease,
+    visibility 0s linear 0s;
 }
 
 .pg.p1 .rw-vinyl {
@@ -629,6 +663,7 @@ html[data-rtl="1"] .pg.p1.open {
   z-index: 3;
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
   transform-origin: center center;
   will-change: transform, filter;
 }
@@ -636,6 +671,7 @@ html[data-rtl="1"] .pg.p1.open {
 .pg.p1 .rw-wall.is-sleeve-visible .rw-sleeve {
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
 }
 
 .pg.p1 .rw-sleeve img {
@@ -789,16 +825,23 @@ html[data-rtl="1"] .pg.p1.open {
   opacity: 0;
   transform: translateY(14px);
   pointer-events: none;
+  visibility: hidden;
   z-index: 8;
   transition:
     opacity 0.45s var(--rw-ease),
-    transform 0.5s var(--rw-ease);
+    transform 0.5s var(--rw-ease),
+    visibility 0s linear 0.45s;
 }
 
 .pg.p1 .rw-wall.is-details-in .rw-player {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 0.45s var(--rw-ease),
+    transform 0.5s var(--rw-ease),
+    visibility 0s linear 0s;
 }
 
 .pg.p1 .rw-player-top {

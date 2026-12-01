@@ -85,13 +85,15 @@
     // Keep Wall hint above resting spine tops (y=558) and Shelf title/player above raised spines (y=524)
     var spineClear = Math.max(16, Math.round(wallB - 544));
     var pulledClear = Math.max(20, Math.round(wallB - 514));
+    var rowTop =
+      wallH < 520 ? clamp(Math.round(wallH - spineClear - 252), isNarrow ? 94 : 62, 158) : 158;
 
     var assemblyScale = 1;
     var assemblyTop = 143;
     var assemblyShiftX = 0;
 
-    if (wallW < 580 || wallH < 520) {
-      var scaleW = wallW < 580 ? clamp((wallW - 36) / 470, 0.45, 1) : 1;
+    if (wallW < 700 || wallH < 520) {
+      var scaleW = wallW < 580 ? clamp((wallW - 36) / 470, 0.45, 1) : isCompact ? 0.88 : 1;
       var availH = Math.max(120, wallH - pulledClear - (isNarrow ? 112 : 84));
       var scaleH = wallH < 520 ? clamp(availH / 260, 0.45, 1) : 1;
       assemblyScale = Number(Math.min(scaleW, scaleH).toFixed(3));
@@ -103,6 +105,8 @@
         );
       } else if (isNarrow) {
         assemblyTop = 118;
+      } else if (isCompact) {
+        assemblyTop = 104;
       }
       if (wallW < 580) {
         assemblyShiftX = -34;
@@ -125,6 +129,7 @@
       isNarrow: isNarrow,
       spineClear: spineClear,
       pulledClear: pulledClear,
+      rowTop: rowTop,
       assemblyScale: assemblyScale,
       assemblyTop: assemblyTop,
       assemblyShiftX: assemblyShiftX,
@@ -171,14 +176,16 @@
     function ensureContext() {
       var Ctor = window.AudioContext || window.webkitAudioContext;
       if (!Ctor) return null;
-      if (!ctx) ctx = new Ctor();
-      if (ctx.state === "suspended" && typeof ctx.resume === "function") {
-        try {
+      try {
+        if (!ctx || ctx.state === "closed") ctx = new Ctor();
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
           var p = ctx.resume();
           if (p && p.catch) p.catch(function () {});
-        } catch (e) {}
+        }
+        return ctx;
+      } catch (e) {
+        return null;
       }
-      return ctx;
     }
 
     function clearPlaybackNodes() {
@@ -337,8 +344,13 @@
       var fadeSec = immediate ? 0.02 : 0.25;
       try {
         var now = ctx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
+        var curGain = Math.max(0.0001, masterGain.gain.value || 0.0001);
+        if (typeof masterGain.gain.cancelAndHoldAtTime === "function") {
+          masterGain.gain.cancelAndHoldAtTime(now);
+        } else {
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(curGain, now);
+        }
         masterGain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
       } catch (e) {}
       if (immediate) {
@@ -407,6 +419,7 @@
     var state = {
       focusIdx: 5, // Starts focused on 6th illustrated cover (Profile in Grey)
       pulledIdx: -1, // Shelf index 0..43, or -1 in Wall view
+      closing: false, // True during put-back 0.22s + 0.52s sequence
       playing: false,
       windowStart: 0,
       layout: computeLayout(window.innerWidth, window.innerHeight),
@@ -764,6 +777,7 @@
       wall.style.setProperty("--rw-wall-h", L.wallH.toFixed(2) + "px");
       wall.style.setProperty("--rw-spine-clear", L.spineClear + "px");
       wall.style.setProperty("--rw-pulled-clear", L.pulledClear + "px");
+      wall.style.setProperty("--rw-row-top", L.rowTop + "px");
       wall.style.setProperty("--rw-assembly-scale", String(L.assemblyScale));
       wall.style.setProperty("--rw-assembly-top", L.assemblyTop + "px");
       wall.style.setProperty("--rw-assembly-shift-x", L.assemblyShiftX + "px");
@@ -786,6 +800,25 @@
       updateCoverRow(0);
     }
 
+    var shelfControlBtns = [vinylBtn, sleeveBtn, prevBtn, playBtn, nextBtn];
+
+    function syncTabOrder(shelfActive) {
+      for (var i = 0; i < coverBtns.length; i++) {
+        if (shelfActive) coverBtns[i].setAttribute("tabindex", "-1");
+        else coverBtns[i].removeAttribute("tabindex");
+      }
+      for (var j = 0; j < shelfControlBtns.length; j++) {
+        if (shelfActive) shelfControlBtns[j].removeAttribute("tabindex");
+        else shelfControlBtns[j].setAttribute("tabindex", "-1");
+      }
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        var inactive = shelfActive ? coverBtns : shelfControlBtns;
+        if (inactive.indexOf(document.activeElement) !== -1) {
+          document.activeElement.blur();
+        }
+      }
+    }
+
     function syncToggleButtons(isShelf) {
       wallToggleBtn.setAttribute("aria-pressed", isShelf ? "false" : "true");
       shelfToggleBtn.setAttribute("aria-pressed", isShelf ? "true" : "false");
@@ -805,7 +838,7 @@
     }
 
     function togglePlay() {
-      if (state.pulledIdx < 0) return;
+      if (state.pulledIdx < 0 || state.closing) return;
       if (state.playing) {
         stopPlayback(false);
       } else {
@@ -852,6 +885,7 @@
 
       clearPendingOps();
       var myOp = state.opId;
+      state.closing = false;
       stopPlayback(false);
 
       // Synchronously ensure target spine is inside visible shelf window
@@ -866,6 +900,7 @@
 
       markPulledSpine(target);
       syncToggleButtons(true);
+      syncTabOrder(true);
       populatePulledRecord(rec);
 
       wall.classList.add("is-shelf");
@@ -926,20 +961,35 @@
       };
     }
 
+    function finishPutBackNow() {
+      clearPendingOps();
+      state.closing = false;
+      state.pulledIdx = -1;
+      stopPlayback(true);
+      wall.classList.remove("is-vinyl-out", "is-details-in", "is-sleeve-visible", "is-shelf");
+      markPulledSpine(-1);
+      syncToggleButtons(false);
+      syncTabOrder(false);
+    }
+
     function putBackRecord() {
-      if (state.pulledIdx < 0) return false;
+      if (state.pulledIdx < 0 || state.closing) return false;
       var closingIdx = state.pulledIdx;
       clearPendingOps();
       var myOp = state.opId;
+      state.closing = true;
       stopPlayback(false);
 
       wall.classList.remove("is-vinyl-out", "is-details-in");
       syncToggleButtons(false);
+      syncTabOrder(false);
 
       function finishPutBack() {
         if (state.opId !== myOp) return;
         state.activeAnim = null;
+        state.closing = false;
         state.pulledIdx = -1;
+        stopPlayback(true);
         wall.classList.remove("is-sleeve-visible", "is-shelf");
         markPulledSpine(-1);
       }
@@ -1001,7 +1051,7 @@
     }
 
     function stepVisibleShelf(dir) {
-      if (state.pulledIdx < 0) return;
+      if (state.pulledIdx < 0 || state.closing) return;
       var vc = state.layout.visibleCount;
       var start = state.windowStart;
       var offset = state.pulledIdx - start;
@@ -1024,11 +1074,11 @@
     }
 
     function onWallToggleClick() {
-      if (state.pulledIdx >= 0) putBackRecord();
+      if (state.pulledIdx >= 0 && !state.closing) putBackRecord();
     }
 
     function onShelfToggleClick() {
-      if (state.pulledIdx < 0) {
+      if (state.pulledIdx < 0 || state.closing) {
         var focused = DATA.ILLUSTRATED[state.focusIdx];
         if (focused) pullRecord(focused.shelfIndex);
       }
@@ -1148,14 +1198,14 @@
       var key = e.key;
       if (key === "ArrowLeft") {
         if (typeof e.preventDefault === "function") e.preventDefault();
-        if (state.pulledIdx >= 0) stepVisibleShelf(-1);
+        if (state.pulledIdx >= 0 && !state.closing) stepVisibleShelf(-1);
         else setFocus(state.focusIdx - 1);
       } else if (key === "ArrowRight") {
         if (typeof e.preventDefault === "function") e.preventDefault();
-        if (state.pulledIdx >= 0) stepVisibleShelf(1);
+        if (state.pulledIdx >= 0 && !state.closing) stepVisibleShelf(1);
         else setFocus(state.focusIdx + 1);
       } else if (key === " " || e.code === "Space") {
-        if (state.pulledIdx < 0) return;
+        if (state.pulledIdx < 0 || state.closing) return;
         // Avoid double-toggle when keyboard focus is on a button that natively activates on Space
         var tgt = e.target;
         if (tgt && tgt.tagName === "BUTTON") return;
@@ -1190,6 +1240,10 @@
 
     // Two-stage Escape hook consumed by js/carousel.js
     window.__zkMusicEscape = function () {
+      if (state.closing) {
+        finishPutBackNow();
+        return true;
+      }
       if (state.pulledIdx >= 0) {
         putBackRecord();
         return true;
@@ -1198,6 +1252,7 @@
     };
 
     // Initial render + 15s live clock
+    syncTabOrder(false);
     updateClock();
     var clockInterval = setInterval(updateClock, 15000);
     applyLayout();
