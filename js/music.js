@@ -855,8 +855,7 @@
       vinylLabel.style.setProperty("--rw-label-color", rec.labelColor || rec.color);
       titleArtist.textContent = rec.artist;
       titleName.textContent = rec.title;
-      titleMeta.textContent =
-        rec.grade + " · LP · " + (rec.priceLabel || "Rp " + rec.price + "K") + " · " + rec.year;
+      titleMeta.textContent = rec.grade + " · LP · €" + rec.price + " · " + rec.year;
       playerThumb.src = rec.coverSrc;
       playerSub.textContent = rec.title + " · " + rec.artist;
       playerTrack.textContent = rec.firstTrack;
