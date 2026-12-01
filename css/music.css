@@ -347,7 +347,7 @@ html[data-rtl="1"] .pg.p1.open {
 .pg.p1 .rw-hint {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: var(--rw-spine-clear, 96px);
   transform: translateX(-50%);
   margin: 0;
   font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -698,6 +698,9 @@ html[data-rtl="1"] .pg.p1.open {
   height: 112px;
   background: #17181c;
   border-radius: 1px;
+  box-shadow:
+    0 0 0 0.75px rgba(255, 255, 255, 0.28),
+    0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
 .pg.p1 .rw-tonearm-head {
@@ -710,15 +713,17 @@ html[data-rtl="1"] .pg.p1.open {
   border-radius: 1.5px;
   transform-origin: center top;
   transform: rotate(16deg);
-  box-shadow: 0 3px 6px rgba(23, 24, 28, 0.28);
+  box-shadow:
+    0 0 0 0.75px rgba(255, 255, 255, 0.3),
+    0 3px 8px rgba(0, 0, 0, 0.42);
 }
 
 /* ---------- Shelf View: Bottom-Left Title Block & Bottom-Right Player Card ---------- */
 .pg.p1 .rw-title-block {
   position: absolute;
   left: 28px;
-  bottom: 24px;
-  max-width: calc(100% - 310px);
+  bottom: var(--rw-pulled-clear, 126px);
+  max-width: min(320px, calc(100% - 310px));
   opacity: 0;
   transform: translateY(14px);
   pointer-events: none;
@@ -769,7 +774,7 @@ html[data-rtl="1"] .pg.p1.open {
 .pg.p1 .rw-player {
   position: absolute;
   right: 28px;
-  bottom: 24px;
+  bottom: var(--rw-pulled-clear, 126px);
   width: 236px;
   padding: 9px 10px 8px;
   border-radius: 9px;
@@ -986,12 +991,10 @@ html[data-rtl="1"] .pg.p1.open {
 
 .pg.p1 .rw-wall.is-narrow .rw-title-block {
   left: 16px;
-  bottom: 20px;
 }
 
 .pg.p1 .rw-wall.is-narrow .rw-player {
   right: 16px;
-  bottom: 20px;
 }
 
 /* ---------- The Shelf (44 Spines Standing on the Ledge, Feet at y=669) ---------- */

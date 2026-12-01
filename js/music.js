@@ -82,21 +82,27 @@
     var isCompact = wallW < 700;
     var isNarrow = wallW < 460;
 
+    // Keep Wall hint above resting spine tops (y=558) and Shelf title/player above raised spines (y=524)
+    var spineClear = Math.max(16, Math.round(wallB - 544));
+    var pulledClear = Math.max(20, Math.round(wallB - 514));
+
     var assemblyScale = 1;
     var assemblyTop = 143;
     var assemblyShiftX = 0;
 
     if (wallW < 580 || wallH < 520) {
       var scaleW = wallW < 580 ? clamp((wallW - 36) / 470, 0.45, 1) : 1;
-      var scaleH = wallH < 520 ? clamp((wallH - 210) / 280, 0.45, 1) : 1;
+      var availH = Math.max(120, wallH - pulledClear - (isNarrow ? 112 : 84));
+      var scaleH = wallH < 520 ? clamp(availH / 260, 0.45, 1) : 1;
       assemblyScale = Number(Math.min(scaleW, scaleH).toFixed(3));
       if (wallH < 520) {
+        var topBase = isNarrow ? 98 : 68;
         assemblyTop = Math.max(
-          isNarrow ? 94 : 68,
-          Math.round((wallH - 110 - 260 * assemblyScale) * 0.5)
+          topBase,
+          Math.round(topBase + (wallH - pulledClear - topBase - 260 * assemblyScale) * 0.45)
         );
       } else if (isNarrow) {
-        assemblyTop = 126;
+        assemblyTop = 118;
       }
       if (wallW < 580) {
         assemblyShiftX = -34;
@@ -117,6 +123,8 @@
       visibleCount: visibleCount,
       isCompact: isCompact,
       isNarrow: isNarrow,
+      spineClear: spineClear,
+      pulledClear: pulledClear,
       assemblyScale: assemblyScale,
       assemblyTop: assemblyTop,
       assemblyShiftX: assemblyShiftX,
@@ -754,6 +762,8 @@
       wall.style.setProperty("--rw-wall-t", L.wallT.toFixed(2) + "px");
       wall.style.setProperty("--rw-wall-w", L.wallW.toFixed(2) + "px");
       wall.style.setProperty("--rw-wall-h", L.wallH.toFixed(2) + "px");
+      wall.style.setProperty("--rw-spine-clear", L.spineClear + "px");
+      wall.style.setProperty("--rw-pulled-clear", L.pulledClear + "px");
       wall.style.setProperty("--rw-assembly-scale", String(L.assemblyScale));
       wall.style.setProperty("--rw-assembly-top", L.assemblyTop + "px");
       wall.style.setProperty("--rw-assembly-shift-x", L.assemblyShiftX + "px");
