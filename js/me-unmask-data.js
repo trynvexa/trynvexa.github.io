@@ -220,6 +220,7 @@
         mask: {
           title: "IDENTITAS",
           specs: ["M. Zikri Al-Bukhori", "Medan, Sumatera Utara", "SMK Swasta Mandiri · RPL"],
+          cta: { label: "Baca Cerita ↗", jump: 0 },
         },
         hood: {
           title: "POLA PIKIR",
@@ -236,6 +237,7 @@
             "GSAP · Anime.js · WebGL",
             "React · Vue · Alur kerja AI",
           ],
+          cta: { label: "Lihat Proyek ↗", jump: 5 },
         },
         shell: {
           title: "PERAN SAAT INI",
@@ -244,6 +246,7 @@
             "PKL di perusahaan DigitalCODE",
             "Terbuka untuk freelance & kolaborasi",
           ],
+          cta: { label: "Hubungi Saya ↗", jump: 6 },
         },
       },
     },
@@ -286,6 +289,7 @@
             "Medan, North Sumatra",
             "SMK Swasta Mandiri · Software Eng",
           ],
+          cta: { label: "Read Story ↗", jump: 0 },
         },
         hood: {
           title: "MINDSET",
@@ -302,6 +306,7 @@
             "GSAP · Anime.js · WebGL",
             "React · Vue · AI workflows",
           ],
+          cta: { label: "View Projects ↗", jump: 5 },
         },
         shell: {
           title: "CURRENT ROLE",
@@ -310,6 +315,7 @@
             "Intern at DigitalCODE",
             "Open for freelance & collab",
           ],
+          cta: { label: "Get in Touch ↗", jump: 6 },
         },
       },
     },
@@ -343,6 +349,7 @@
         mask: {
           title: "个人身份",
           specs: ["M. Zikri Al-Bukhori", "印尼北苏门答腊 · 棉兰", "SMK Swasta Mandiri · 软件工程"],
+          cta: { label: "阅读故事 ↗", jump: 0 },
         },
         hood: {
           title: "工程思维",
@@ -355,10 +362,12 @@
             "GSAP · Anime.js · WebGL",
             "React · Vue · AI 辅助开发",
           ],
+          cta: { label: "浏览项目 ↗", jump: 5 },
         },
         shell: {
           title: "当前角色",
           specs: ["前端开发与 UI 设计师", "DigitalCODE 实习工程师", "开放自由职业与创意合作"],
+          cta: { label: "联系我 ↗", jump: 6 },
         },
       },
     },
@@ -401,6 +410,7 @@
             "Medan, Sumatra Septentrional",
             "SMK Swasta Mandiri · Software",
           ],
+          cta: { label: "Leer Historia ↗", jump: 0 },
         },
         hood: {
           title: "MENTALIDAD",
@@ -417,6 +427,7 @@
             "GSAP · Anime.js · WebGL",
             "React · Vue · Flujos con IA",
           ],
+          cta: { label: "Ver Proyectos ↗", jump: 5 },
         },
         shell: {
           title: "ROL ACTUAL",
@@ -425,6 +436,7 @@
             "Prácticas en DigitalCODE",
             "Disponible para freelance y colab",
           ],
+          cta: { label: "Contactar ↗", jump: 6 },
         },
       },
     },
@@ -466,6 +478,7 @@
             "ميدان، سومطرة الشمالية",
             "SMK Swasta Mandiri · هندسة البرمجيات",
           ],
+          cta: { label: "اقرأ قصتي ↗", jump: 0 },
         },
         hood: {
           title: "العقلية",
@@ -482,6 +495,7 @@
             "GSAP · Anime.js · WebGL",
             "React · Vue · تدفقات الذكاء الاصطناعي",
           ],
+          cta: { label: "استعرض المشاريع ↗", jump: 5 },
         },
         shell: {
           title: "الدور الحالي",
@@ -490,6 +504,7 @@
             "متدرب في شركة DigitalCODE",
             "متاح للمشاريع الحرة والتعاون",
           ],
+          cta: { label: "تواصل معي ↗", jump: 6 },
         },
       },
     },
@@ -532,6 +547,7 @@
             "Medan, Sumatra du Nord",
             "SMK Swasta Mandiri · Génie logiciel",
           ],
+          cta: { label: "Lire l’Histoire ↗", jump: 0 },
         },
         hood: {
           title: "ÉTAT D’ESPRIT",
@@ -548,6 +564,7 @@
             "GSAP · Anime.js · WebGL",
             "React · Vue · Workflows IA",
           ],
+          cta: { label: "Voir les Projets ↗", jump: 5 },
         },
         shell: {
           title: "RÔLE ACTUEL",
@@ -556,6 +573,7 @@
             "Stagiaire chez DigitalCODE",
             "Ouvert au freelance & aux collabs",
           ],
+          cta: { label: "Me Contacter ↗", jump: 6 },
         },
       },
     },
@@ -598,6 +616,7 @@
             "インドネシア・北スマトラ州メダン",
             "SMK Swasta Mandiri・ソフトウェア科",
           ],
+          cta: { label: "経歴を読む ↗", jump: 0 },
         },
         hood: {
           title: "マインドセット",
@@ -614,6 +633,7 @@
             "GSAP · Anime.js · WebGL",
             "React · Vue · AI活用ワークフロー",
           ],
+          cta: { label: "作品を見る ↗", jump: 5 },
         },
         shell: {
           title: "現在の活動",
@@ -622,6 +642,7 @@
             "DigitalCODEにて実務実習中",
             "案件相談・コラボ随時受付中",
           ],
+          cta: { label: "お問い合わせ ↗", jump: 6 },
         },
       },
     },
@@ -664,6 +685,7 @@
             "인도네시아 북수마트라 메단",
             "SMK Swasta Mandiri · 소프트웨어",
           ],
+          cta: { label: "스토리 보기 ↗", jump: 0 },
         },
         hood: {
           title: "마인드셋",
@@ -680,6 +702,7 @@
             "GSAP · Anime.js · WebGL",
             "React · Vue · AI 워크플로",
           ],
+          cta: { label: "프로젝트 보기 ↗", jump: 5 },
         },
         shell: {
           title: "현재 역할",
@@ -688,6 +711,7 @@
             "DigitalCODE 실무 인턴십 진행",
             "프리랜서 및 협업 프로젝트 환영",
           ],
+          cta: { label: "연락하기 ↗", jump: 6 },
         },
       },
     },

@@ -212,6 +212,7 @@
       "</div>" +
       "</div>" +
       "</div>" +
+      '<div class="mu-grain" aria-hidden="true"></div>' +
       '<div class="mu-hud">' +
       '<button type="button" class="mu-logo mu-rv" data-rv="logo" aria-label="' +
       copy.logoAria +
@@ -235,9 +236,9 @@
       '<svg class="mu-card-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">' +
       '<circle cx="12" cy="12" r="5.5"/><path d="M12 2 V22 M2 12 H22"/>' +
       "</svg>" +
-      '<p class="mu-eyebrow">' +
+      '<p class="mu-eyebrow"><i class="mu-eyebrow-dot" aria-hidden="true"></i><span class="mu-eyebrow-txt">' +
       copy.card.eyebrow +
-      "</p>" +
+      "</span></p>" +
       '<h2 class="mu-headline">' +
       copy.card.headline +
       "</h2>" +
@@ -269,6 +270,12 @@
       copy.tip.specs +
       "</em></div>" +
       "</div>" +
+      '<svg class="mu-conn" aria-hidden="true">' +
+      '<line class="mu-conn-line" x1="0" y1="0" x2="0" y2="0"/>' +
+      '<circle class="mu-conn-ring" cx="0" cy="0" r="6"/>' +
+      '<circle class="mu-conn-dot" cx="0" cy="0" r="3"/>' +
+      "</svg>" +
+      '<div class="mu-cursor" aria-hidden="true"></div>' +
       '<aside class="mu-spec" id="muSpec" dir="' +
       copy.dir +
       '" role="dialog" aria-modal="false" aria-hidden="true">' +
@@ -279,6 +286,7 @@
       '">&times;</button>' +
       "</div>" +
       '<ul class="mu-spec-list"></ul>' +
+      '<button type="button" class="mu-spec-link" tabindex="-1" hidden></button>' +
       "</aside>"
     );
   }
@@ -358,7 +366,7 @@
     var br1b = root.querySelector(".mu-br-1b");
     var br2b = root.querySelector(".mu-br-2b");
     var cardEl = root.querySelector(".mu-card");
-    var eyebrowEl = root.querySelector(".mu-eyebrow");
+    var eyebrowTxt = root.querySelector(".mu-eyebrow-txt");
     var headlineEl = root.querySelector(".mu-headline");
     var hintEl = root.querySelector(".mu-hint");
     var hintL1 = root.querySelector(".mu-hint-l1");
@@ -369,10 +377,16 @@
     var tipName = tipEl ? tipEl.querySelector(".mu-tip-name") : null;
     var tipSubSpan = tipEl ? tipEl.querySelector(".mu-tip-sub span") : null;
     var tipSubEm = tipEl ? tipEl.querySelector(".mu-tip-sub em") : null;
+    var connEl = root.querySelector(".mu-conn");
+    var connLine = connEl ? connEl.querySelector(".mu-conn-line") : null;
+    var connRing = connEl ? connEl.querySelector(".mu-conn-ring") : null;
+    var connDot = connEl ? connEl.querySelector(".mu-conn-dot") : null;
+    var cursorEl = root.querySelector(".mu-cursor");
     var specEl = root.querySelector(".mu-spec");
     var specName = specEl ? specEl.querySelector(".mu-spec-name") : null;
     var specList = specEl ? specEl.querySelector(".mu-spec-list") : null;
     var specClose = specEl ? specEl.querySelector(".mu-spec-close") : null;
+    var specLink = specEl ? specEl.querySelector(".mu-spec-link") : null;
 
     var rvOrder = [
       "logo",
@@ -464,6 +478,9 @@
 
       syncBrackets();
       resizeWebGL();
+      if (openSpecId) {
+        positionSpec(layout.fx + specAnchorFx * layout.s, layout.fy + specAnchorFy * layout.s);
+      }
     }
 
     function clientToFrame(clientX, clientY) {
@@ -678,12 +695,12 @@
       var dt = Math.min(64, Math.max(4, ts - lastTrailTs));
       lastTrailTs = ts;
 
-      var decayAlpha = 1 - Math.pow(0.05, dt / 850);
+      var decayAlpha = 1 - Math.pow(0.05, dt / 920);
       trailCtx.globalCompositeOperation = "source-over";
       trailCtx.fillStyle = "rgba(0,0,0," + decayAlpha.toFixed(4) + ")";
       trailCtx.fillRect(0, 0, 360, 239);
 
-      trailEnergy *= Math.pow(0.05, dt / 900);
+      trailEnergy *= Math.pow(0.05, dt / 960);
 
       if (trailEnergy <= 0.004) {
         trailEnergy = 0;
@@ -822,9 +839,112 @@
       }
     }
 
+    // Minimalist silk reticle cursor (desktop fine pointer only, skipped under reduced motion)
+    var isFinePtr = !!(
+      !RM &&
+      window.matchMedia &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    );
+    var curRaf = 0;
+    var curLastTs = 0;
+    var curTX = -100;
+    var curTY = -100;
+    var curX = -100;
+    var curY = -100;
+    var curVisible = false;
+    var userInteracted = false;
+
+    if (isFinePtr) {
+      root.classList.add("has-cursor");
+    }
+
+    function stepCursor(ts) {
+      curRaf = 0;
+      if (!alive || !cursorEl || !isFinePtr) return;
+      var dt = Math.min(48, Math.max(4, ts - curLastTs));
+      curLastTs = ts;
+      var ease = 1 - Math.exp(-dt / 42);
+      curX += (curTX - curX) * ease;
+      curY += (curTY - curY) * ease;
+      cursorEl.style.transform =
+        "translate3d(" + curX.toFixed(1) + "px," + curY.toFixed(1) + "px,0)";
+      if (Math.hypot(curTX - curX, curTY - curY) > 0.35) {
+        curRaf = requestAnimationFrame(stepCursor);
+      }
+    }
+
+    function moveCursor(clientX, clientY, isHot, isOverUi) {
+      if (!isFinePtr || !cursorEl) return;
+      curTX = clientX;
+      curTY = clientY;
+      if (!curVisible) {
+        curVisible = true;
+        curX = clientX;
+        curY = clientY;
+        cursorEl.style.transform =
+          "translate3d(" + curX.toFixed(1) + "px," + curY.toFixed(1) + "px,0)";
+        cursorEl.classList.add("on");
+      }
+      cursorEl.classList.toggle("is-hot", !!isHot && !isOverUi);
+      cursorEl.classList.toggle("is-ui", !!isOverUi);
+      if (!curRaf) {
+        curLastTs = performance.now();
+        curRaf = requestAnimationFrame(stepCursor);
+      }
+    }
+
+    function hideCursor() {
+      curVisible = false;
+      if (cursorEl) {
+        cursorEl.classList.remove("on", "is-hot", "is-ui");
+      }
+    }
+
+    // Gentle opening auto-unmask breath across visor (teaches interaction effortlessly)
+    function runIntroGlimpse() {
+      if (RM || userInteracted || !isPageActive()) return;
+      var steps = [
+        [618, 268],
+        [652, 266],
+        [688, 266],
+        [724, 268],
+        [760, 271],
+        [792, 274],
+      ];
+      prevTrail = null;
+      steps.forEach(function (pt, idx) {
+        if (idx === 0) {
+          paintAtFrame(pt[0], pt[1]);
+          return;
+        }
+        later(function () {
+          if (!isPageActive() || userInteracted) return;
+          paintAtFrame(pt[0], pt[1]);
+          if (idx === steps.length - 1) prevTrail = null;
+        }, idx * 55);
+      });
+    }
+
     /* ======================================================================
-       Hover Tooltip & Spec Card Overlay
+       Hover Tooltip, Connecting Line & Spec Card Overlay
        ====================================================================== */
+    var specAnchorFx = 720;
+    var specAnchorFy = 320;
+
+    function updateConnector(ax, ay, cardX, cardY, cardW, cardH) {
+      if (!connEl || !connLine || !connRing || !connDot) return;
+      var tx = cardX + cardW * 0.5 < ax ? cardX + cardW : cardX;
+      var ty = Math.max(cardY + 18, Math.min(cardY + cardH - 18, ay));
+      connLine.setAttribute("x1", Math.round(ax));
+      connLine.setAttribute("y1", Math.round(ay));
+      connLine.setAttribute("x2", Math.round(tx));
+      connLine.setAttribute("y2", Math.round(ty));
+      connRing.setAttribute("cx", Math.round(ax));
+      connRing.setAttribute("cy", Math.round(ay));
+      connDot.setAttribute("cx", Math.round(ax));
+      connDot.setAttribute("cy", Math.round(ay));
+    }
+
     function hideTip() {
       hoverPieceId = null;
       root.classList.remove("is-hover-piece");
@@ -873,6 +993,19 @@
           })
           .join("");
       }
+      if (specLink) {
+        if (pCopy.cta && pCopy.cta.label) {
+          specLink.textContent = pCopy.cta.label;
+          specLink.setAttribute("data-jump-idx", String(pCopy.cta.jump));
+          specLink.hidden = false;
+          specLink.removeAttribute("hidden");
+        } else {
+          specLink.textContent = "";
+          specLink.removeAttribute("data-jump-idx");
+          specLink.hidden = true;
+          specLink.setAttribute("hidden", "");
+        }
+      }
     }
 
     function positionSpec(anchorX, anchorY) {
@@ -887,25 +1020,31 @@
         x = Math.round((vw - sw) * 0.5);
         y = Math.round(vh - sh - 16);
       } else {
-        x = anchorX + 20;
-        if (x + sw > vw - 16) x = anchorX - sw - 20;
+        x = anchorX + 34;
+        if (x + sw > vw - 16) x = anchorX - sw - 34;
         y = anchorY - sh * 0.5;
       }
       x = Math.max(12, Math.min(vw - sw - 12, Math.round(x)));
       y = Math.max(12, Math.min(vh - sh - 12, Math.round(y)));
       specEl.style.left = x + "px";
       specEl.style.top = y + "px";
+      updateConnector(anchorX, anchorY, x, y, sw, sh);
     }
 
     function openSpec(pieceId, clientX, clientY) {
       if (!specEl || !pieceId) return;
+      var fp = clientToFrame(clientX, clientY);
       openSpecId = pieceId;
+      specAnchorFx = fp.x;
+      specAnchorFy = fp.y;
       fillSpecContent(pieceId);
       hideTip();
       positionSpec(clientX, clientY);
       specEl.classList.add("on");
       specEl.setAttribute("aria-hidden", "false");
       if (specClose) specClose.removeAttribute("tabindex");
+      if (specLink && !specLink.hidden) specLink.removeAttribute("tabindex");
+      if (connEl) connEl.classList.add("on");
     }
 
     function closeSpec() {
@@ -914,6 +1053,8 @@
       specEl.classList.remove("on");
       specEl.setAttribute("aria-hidden", "true");
       if (specClose) specClose.setAttribute("tabindex", "-1");
+      if (specLink) specLink.setAttribute("tabindex", "-1");
+      if (connEl) connEl.classList.remove("on");
       return true;
     }
 
@@ -946,7 +1087,7 @@
       if (tag1) tag1.textContent = c.tags[0].label;
       if (tag2) tag2.textContent = c.tags[1].label;
       if (cardEl) cardEl.setAttribute("dir", c.dir);
-      if (eyebrowEl) eyebrowEl.textContent = c.card.eyebrow;
+      if (eyebrowTxt) eyebrowTxt.textContent = c.card.eyebrow;
       if (headlineEl) headlineEl.innerHTML = c.card.headline;
       if (hintEl) hintEl.setAttribute("dir", c.dir);
       if (hintL1) hintL1.textContent = c.hint.line1;
@@ -1060,6 +1201,11 @@
           }
         }, 700);
 
+        // T + 780ms: gentle editorial auto-unmask breath across visor
+        later(function () {
+          runIntroGlimpse();
+        }, 780);
+
         // Settle done state after last HUD element completes
         later(function () {
           root.classList.add("is-done");
@@ -1172,13 +1318,18 @@
       }
 
       if (pType === "mouse") {
+        userInteracted = true;
         if (overUi) {
           hideTip();
+          moveCursor(e.clientX, e.clientY, false, true);
         } else {
           var hit = D.hitTest(f.x, f.y);
-          if (hit) showTip(hit, e.clientX, e.clientY);
+          moveCursor(e.clientX, e.clientY, !!hit, false);
+          if (hit && !openSpecId) showTip(hit, e.clientX, e.clientY);
           else hideTip();
         }
+      } else if (downInfo) {
+        userInteracted = true;
       }
     });
 
@@ -1219,6 +1370,7 @@
     bind(root, "pointerleave", function () {
       prevTrail = null;
       hideTip();
+      hideCursor();
       setParallaxTarget(0, 0);
     });
 
@@ -1261,11 +1413,19 @@
       });
     });
 
-    // Spec close button
+    // Spec close & CTA action buttons
     bind(specClose, "click", function (e) {
       e.preventDefault();
       e.stopPropagation();
       closeSpec();
+    });
+    bind(specLink, "click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var target = parseInt(specLink.getAttribute("data-jump-idx"), 10);
+      if (!isNaN(target) && typeof window.zkJumpPage === "function") {
+        window.zkJumpPage(target);
+      }
     });
 
     // Live 8-language switch
@@ -1394,6 +1554,10 @@
       if (fbRaf) {
         cancelAnimationFrame(fbRaf);
         fbRaf = 0;
+      }
+      if (curRaf) {
+        cancelAnimationFrame(curRaf);
+        curRaf = 0;
       }
 
       cleanups.forEach(function (fn) {

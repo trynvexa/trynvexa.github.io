@@ -52,7 +52,19 @@
   }
   100% {
     opacity: 1;
-    filter: brightness(1) contrast(1) drop-shadow(0 20px 38px rgba(17, 16, 18, 0.14));
+    filter: brightness(1) contrast(1) drop-shadow(0 24px 48px rgba(17, 16, 18, 0.15));
+  }
+}
+
+@keyframes muDotBreathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.84);
   }
 }
 
@@ -172,7 +184,7 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--mu-bg);
+  background: radial-gradient(ellipse 72% 66% at 50% 42%, #eef0f2 0%, #e6e8ea 56%, #d9dde1 100%);
   color: var(--mu-ink);
   direction: ltr !important;
   text-align: left !important;
@@ -190,6 +202,18 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 
 .pg.p2 .me-unmask.is-hover-piece {
   cursor: pointer;
+}
+
+/* Whisper-subtle editorial film grain over cyclorama stage */
+.pg.p2 .mu-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.032;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
 .pg.p2 .me-unmask *,
@@ -340,9 +364,14 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 .pg.p2 .mu-glass {
   position: absolute;
   z-index: 3;
-  background: rgba(232, 234, 236, 0.34);
-  -webkit-backdrop-filter: blur(11px) saturate(110%);
-  backdrop-filter: blur(11px) saturate(110%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(232, 234, 236, 0.32) 55%,
+    rgba(214, 218, 222, 0.28) 100%
+  );
+  -webkit-backdrop-filter: blur(13px) saturate(118%);
+  backdrop-filter: blur(13px) saturate(118%);
   pointer-events: none;
   translate: var(--px-glass) var(--py-glass);
   will-change: translate, transform, opacity;
@@ -685,15 +714,19 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   align-items: center;
   gap: max(18px, calc(44px * var(--k)));
   padding: 0 max(14px, calc(22px * var(--k)));
-  border: 1px solid rgba(17, 16, 18, 0.16);
+  border: 1px solid rgba(17, 16, 18, 0.14);
   border-radius: 0 0 8px 8px;
-  background: rgba(240, 241, 242, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(250, 251, 252, 0.68) 0%, rgba(238, 240, 242, 0.52) 100%);
+  box-shadow:
+    0 10px 28px rgba(17, 16, 18, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(12px) saturate(118%);
+  backdrop-filter: blur(12px) saturate(118%);
   pointer-events: auto;
 }
 
 .pg.p2 .mu-nav-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 24px;
@@ -709,13 +742,31 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 160ms ease;
+  transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pg.p2 .mu-nav-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  height: 1.5px;
+  background: var(--mu-red);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pg.p2 .mu-nav-btn:hover,
 .pg.p2 .mu-nav-btn:focus-visible {
   color: var(--mu-red);
   outline: none;
+}
+
+.pg.p2 .mu-nav-btn:hover::after,
+.pg.p2 .mu-nav-btn:focus-visible::after {
+  transform: scaleX(1);
 }
 
 /* Bottom-Right Frosted Copy Card */
@@ -726,10 +777,15 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   width: min(calc(100vw - 32px), max(250px, calc(435px * var(--k))));
   padding: max(14px, calc(31px * var(--k))) max(14px, calc(24px * var(--k)))
     max(16px, calc(55px * var(--k))) max(16px, calc(37px * var(--k)));
-  background: rgba(236, 238, 240, 0.5);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
-  backdrop-filter: blur(16px) saturate(120%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(
+    140deg,
+    rgba(248, 249, 250, 0.68) 0%,
+    rgba(236, 238, 240, 0.46) 58%,
+    rgba(224, 227, 230, 0.42) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(124%);
+  backdrop-filter: blur(18px) saturate(124%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   clip-path: polygon(
     14px 0,
     100% 0,
@@ -738,7 +794,10 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
     0 100%,
     0 14px
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 22px 48px rgba(17, 16, 18, 0.068),
+    0 2px 8px rgba(17, 16, 18, 0.032),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
   pointer-events: auto;
   translate: var(--px-hud) var(--py-hud);
   will-change: translate, transform, opacity;
@@ -788,6 +847,9 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 }
 
 .pg.p2 .mu-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   margin: 0 0 max(8px, calc(10px * var(--k))) 0;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-weight: 500;
@@ -796,6 +858,16 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mu-mid);
+}
+
+.pg.p2 .mu-eyebrow-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mu-red);
+  box-shadow: 0 0 8px rgba(224, 49, 63, 0.45);
+  animation: muDotBreathe 3.2s ease-in-out infinite;
 }
 
 .pg.p2 .mu-headline {
@@ -818,7 +890,7 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   min-width: min(calc(100vw - 32px), calc(418px * var(--k)));
   padding: max(10px, calc(20px * var(--k))) max(14px, calc(20px * var(--k)))
     max(10px, calc(20px * var(--k))) max(34px, calc(56px * var(--k)));
-  background: var(--mu-panel);
+  background: linear-gradient(160deg, #212227 0%, #1b1c1f 62%, #151619 100%);
   color: var(--mu-panel-fg);
   clip-path: polygon(
     12px 0,
@@ -828,6 +900,9 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
     0 100%,
     0 12px
   );
+  box-shadow:
+    0 18px 40px rgba(9, 9, 10, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   pointer-events: auto;
   translate: var(--px-hud) var(--py-hud);
   will-change: translate, transform, opacity;
@@ -1021,7 +1096,7 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   width: 260px;
   max-width: calc(100vw - 24px);
   padding: 16px 18px;
-  background: var(--mu-panel);
+  background: linear-gradient(160deg, #212227 0%, #1b1c1f 62%, #151619 100%);
   color: var(--mu-panel-fg);
   clip-path: polygon(
     12px 0,
@@ -1031,7 +1106,9 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
     0 100%,
     0 12px
   );
-  box-shadow: 0 22px 48px rgba(9, 9, 10, 0.34);
+  box-shadow:
+    0 22px 48px rgba(9, 9, 10, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1136,6 +1213,136 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 
 .pg.p2 .mu-spec-list li:last-child {
   padding-bottom: 2px;
+}
+
+.pg.p2 .mu-spec-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 0 2px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #ffffff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pg.p2 .mu-spec-link[hidden] {
+  display: none;
+}
+
+.pg.p2 .mu-spec-link:hover,
+.pg.p2 .mu-spec-link:focus-visible {
+  color: var(--mu-red);
+  outline: none;
+}
+
+/* Delicate 1px Spec Connecting Leader Line */
+.pg.p2 .mu-conn {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 32;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pg.p2 .mu-conn.on {
+  opacity: 1;
+}
+
+.pg.p2 .mu-conn-line {
+  stroke: rgba(224, 49, 63, 0.72);
+  stroke-width: 1;
+  fill: none;
+}
+
+.pg.p2 .mu-conn-dot {
+  fill: var(--mu-red);
+}
+
+.pg.p2 .mu-conn-ring {
+  fill: none;
+  stroke: rgba(224, 49, 63, 0.42);
+  stroke-width: 1;
+}
+
+/* Minimalist Luxury Hairline Reticle Cursor (Fine Pointer Desktop Only) */
+.pg.p2 .mu-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pg.p2 .me-unmask.has-cursor {
+    cursor: none;
+  }
+
+  .pg.p2 .me-unmask.has-cursor .mu-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 45;
+    display: block;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 50%;
+    border: 1px solid rgba(17, 16, 18, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, width, height, border-color, opacity;
+    transition:
+      opacity 220ms ease,
+      width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      margin 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms ease,
+      background-color 220ms ease;
+  }
+
+  .pg.p2 .me-unmask.has-cursor .mu-cursor::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    margin: -1.5px 0 0 -1.5px;
+    border-radius: 50%;
+    background: var(--mu-red);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg.p2 .me-unmask.has-cursor .mu-cursor.on {
+    opacity: 1;
+  }
+
+  .pg.p2 .me-unmask.has-cursor .mu-cursor.is-hot {
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border-color: rgba(224, 49, 63, 0.82);
+    background: rgba(224, 49, 63, 0.06);
+  }
+
+  .pg.p2 .me-unmask.has-cursor .mu-cursor.is-hot::after {
+    transform: scale(1.35);
+  }
+
+  .pg.p2 .me-unmask.has-cursor .mu-cursor.is-ui {
+    opacity: 0;
+  }
 }
 
 /* ==========================================================================
@@ -1335,8 +1542,17 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 @media (prefers-reduced-motion: reduce) {
   .pg.p2 .mu-ld,
   .pg.p2 .mu-img-open,
-  .pg.p2 .mu-fb-rim {
+  .pg.p2 .mu-fb-rim,
+  .pg.p2 .mu-cursor {
     display: none !important;
+  }
+
+  .pg.p2 .mu-eyebrow-dot {
+    animation: none !important;
+  }
+
+  .pg.p2 .mu-conn {
+    transition: none !important;
   }
 
   .pg.p2 .mu-slice {
