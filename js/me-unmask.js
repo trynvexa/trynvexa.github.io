@@ -172,7 +172,11 @@
       D.ASSETS.masked +
       '" alt="' +
       copy.imgAlt +
-      '" draggable="false" decoding="async" crossorigin="anonymous">' +
+      '" draggable="false" decoding="async">' +
+      '<img class="mu-img-open" src="' +
+      D.ASSETS.open +
+      '" alt="" draggable="false" decoding="async" aria-hidden="true">' +
+      '<div class="mu-fb-rim" aria-hidden="true"></div>' +
       '<canvas class="mu-gl" aria-hidden="true"></canvas>' +
       "</div>" +
       '<svg class="mu-deco mu-rv" id="muDeco" data-rv="deco" viewBox="0 0 1440 900" fill="none" aria-hidden="true">' +
@@ -520,78 +524,133 @@
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
-    function initWebGL(imgA, imgB) {
-      if (RM || !glCanvas) return false;
+    function disposeWebGL() {
+      if (!gl) return;
       try {
+        if (texA) gl.deleteTexture(texA);
+        if (texB) gl.deleteTexture(texB);
+        if (texT) gl.deleteTexture(texT);
+        if (glBuf) gl.deleteBuffer(glBuf);
+        if (glProg) gl.deleteProgram(glProg);
+      } catch (_) {}
+      texA = null;
+      texB = null;
+      texT = null;
+      glBuf = null;
+      glProg = null;
+    }
+
+    function initWebGL(imgA, imgB) {
+      if (RM || !glCanvas || !imgA || !imgB) return false;
+      if (imgA.naturalWidth === 0 || imgB.naturalWidth === 0) return false;
+      try {
+        var ctxOpts = {
+          alpha: true,
+          premultipliedAlpha: true,
+          antialias: false,
+          preserveDrawingBuffer: true,
+        };
         gl =
-          glCanvas.getContext("webgl", {
-            alpha: true,
-            premultipliedAlpha: true,
-            antialias: false,
-            preserveDrawingBuffer: false,
-          }) ||
-          glCanvas.getContext("experimental-webgl", {
-            alpha: true,
-            premultipliedAlpha: true,
-            antialias: false,
-          });
+          glCanvas.getContext("webgl", ctxOpts) ||
+          glCanvas.getContext("experimental-webgl", ctxOpts);
       } catch (_) {
         gl = null;
       }
       if (!gl) return false;
 
-      var vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
-      var fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
-      if (!vs || !fs) return false;
+      var vs = null;
+      var fs = null;
+      try {
+        vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
+        fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
+        if (!vs || !fs) {
+          if (vs) gl.deleteShader(vs);
+          if (fs) gl.deleteShader(fs);
+          gl = null;
+          return false;
+        }
 
-      glProg = gl.createProgram();
-      gl.attachShader(glProg, vs);
-      gl.attachShader(glProg, fs);
-      gl.linkProgram(glProg);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) {
-        gl.deleteProgram(glProg);
-        glProg = null;
+        glProg = gl.createProgram();
+        gl.attachShader(glProg, vs);
+        gl.attachShader(glProg, fs);
+        gl.linkProgram(glProg);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+        vs = null;
+        fs = null;
+        if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) {
+          disposeWebGL();
+          gl = null;
+          return false;
+        }
+
+        gl.useProgram(glProg);
+        glBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, glBuf);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+        var posLoc = gl.getAttribLocation(glProg, "aPos");
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        trailCanvas = document.createElement("canvas");
+        trailCanvas.width = 360;
+        trailCanvas.height = 239;
+        trailCtx = trailCanvas.getContext("2d");
+        if (!trailCtx) {
+          disposeWebGL();
+          gl = null;
+          return false;
+        }
+        trailCtx.fillStyle = "#000000";
+        trailCtx.fillRect(0, 0, 360, 239);
+
+        texA = makeTexture(gl, gl.TEXTURE0, imgA);
+        texB = makeTexture(gl, gl.TEXTURE1, imgB);
+        texT = makeTexture(gl, gl.TEXTURE2, trailCanvas);
+
+        gl.uniform1i(gl.getUniformLocation(glProg, "uA"), 0);
+        gl.uniform1i(gl.getUniformLocation(glProg, "uB"), 1);
+        gl.uniform1i(gl.getUniformLocation(glProg, "uT"), 2);
+        uTimeLoc = gl.getUniformLocation(glProg, "uTime");
+        uTexelLoc = gl.getUniformLocation(glProg, "uTexel");
+        gl.uniform2f(uTexelLoc, 1 / 360, 1 / 239);
+
+        if (typeof gl.getError === "function" && gl.getError() !== gl.NO_ERROR) {
+          disposeWebGL();
+          gl = null;
+          trailCanvas = null;
+          trailCtx = null;
+          return false;
+        }
+
+        glReady = true;
+        resizeWebGL();
+        renderGL(performance.now());
+        if (modelEl) modelEl.classList.add("gl");
+        return true;
+      } catch (_) {
+        if (vs) {
+          try {
+            gl.deleteShader(vs);
+          } catch (__) {}
+        }
+        if (fs) {
+          try {
+            gl.deleteShader(fs);
+          } catch (__) {}
+        }
+        disposeWebGL();
+        gl = null;
+        glReady = false;
+        trailCanvas = null;
+        trailCtx = null;
+        if (modelEl) modelEl.classList.remove("gl");
         return false;
       }
-
-      gl.useProgram(glProg);
-      glBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, glBuf);
-      gl.bufferData(
-        gl.ARRAY_BUFFER,
-        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-        gl.STATIC_DRAW
-      );
-      var posLoc = gl.getAttribLocation(glProg, "aPos");
-      gl.enableVertexAttribArray(posLoc);
-      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-      trailCanvas = document.createElement("canvas");
-      trailCanvas.width = 360;
-      trailCanvas.height = 239;
-      trailCtx = trailCanvas.getContext("2d");
-      if (!trailCtx) return false;
-      trailCtx.fillStyle = "#000000";
-      trailCtx.fillRect(0, 0, 360, 239);
-
-      texA = makeTexture(gl, gl.TEXTURE0, imgA);
-      texB = makeTexture(gl, gl.TEXTURE1, imgB);
-      texT = makeTexture(gl, gl.TEXTURE2, trailCanvas);
-
-      gl.uniform1i(gl.getUniformLocation(glProg, "uA"), 0);
-      gl.uniform1i(gl.getUniformLocation(glProg, "uB"), 1);
-      gl.uniform1i(gl.getUniformLocation(glProg, "uT"), 2);
-      uTimeLoc = gl.getUniformLocation(glProg, "uTime");
-      uTexelLoc = gl.getUniformLocation(glProg, "uTexel");
-      gl.uniform2f(uTexelLoc, 1 / 360, 1 / 239);
-
-      glReady = true;
-      resizeWebGL();
-      renderGL(performance.now());
-      if (modelEl) modelEl.classList.add("gl");
-      return true;
     }
 
     function stampBlob(x, y, r) {
@@ -638,8 +697,50 @@
       trailRaf = requestAnimationFrame(stepTrail);
     }
 
+    // CSS-mask fallback reveal when WebGL is unavailable (e.g. file:// SecurityError)
+    var fbRaf = 0;
+    var fbLastTs = 0;
+    var fbAlpha = 0;
+    var fbX = 705;
+    var fbY = 290;
+
+    function updateFallbackMask() {
+      if (!modelEl) return;
+      modelEl.style.setProperty("--fb-x", fbX.toFixed(1) + "px");
+      modelEl.style.setProperty("--fb-y", (fbY + 28).toFixed(1) + "px");
+      modelEl.style.setProperty("--fb-a", fbAlpha.toFixed(3));
+    }
+
+    function stepFallback(ts) {
+      fbRaf = 0;
+      if (!alive || glReady || RM) return;
+      var dt = Math.min(64, Math.max(4, ts - fbLastTs));
+      fbLastTs = ts;
+      fbAlpha *= Math.pow(0.05, dt / 850);
+      if (fbAlpha <= 0.01) {
+        fbAlpha = 0;
+        updateFallbackMask();
+        return;
+      }
+      updateFallbackMask();
+      fbRaf = requestAnimationFrame(stepFallback);
+    }
+
     function paintAtFrame(fx, fy) {
-      if (!glReady || !trailCtx || RM) return;
+      if (RM) return;
+      if (!glReady || !trailCtx) {
+        if (fx >= 220 && fx <= 1180 && fy >= 40 && fy <= 920) {
+          fbX = fx;
+          fbY = fy;
+          fbAlpha = 1;
+          updateFallbackMask();
+          if (!fbRaf) {
+            fbLastTs = performance.now();
+            fbRaf = requestAnimationFrame(stepFallback);
+          }
+        }
+        return;
+      }
       var tx = (fx / 1440) * 360;
       var ty = ((fy + 28) / 956) * 239;
       if (tx < -24 || tx > 384 || ty < -24 || ty > 263) {
@@ -917,6 +1018,7 @@
         // T + 120ms: model fades in from brightness(1.9) contrast(0.6)
         later(function () {
           if (modelEl) modelEl.classList.add("is-in");
+          if (glReady) renderGL(performance.now());
         }, 120);
 
         // T + 180ms & T + 240ms: chevrons slide in
@@ -970,7 +1072,9 @@
     function loadImage(src) {
       return new Promise(function (resolve) {
         var im = new Image();
-        im.crossOrigin = "anonymous";
+        if (/^https?:\/\//i.test(src)) {
+          im.crossOrigin = "anonymous";
+        }
         var settled = false;
         function done(ok) {
           if (settled) return;
@@ -1167,6 +1271,18 @@
     // Live 8-language switch
     bind(window, "zk-lang", syncLanguage);
 
+    // Recover gracefully if GPU loses WebGL context or tab resumes
+    bind(glCanvas, "webglcontextlost", function (e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      glReady = false;
+      if (modelEl) modelEl.classList.remove("gl");
+    });
+    bind(document, "visibilitychange", function () {
+      if (alive && glReady && document.visibilityState === "visible") {
+        renderGL(performance.now());
+      }
+    });
+
     // Resize & ResizeObserver
     function scheduleResize() {
       if (resizeRaf || !alive) return;
@@ -1275,6 +1391,10 @@
         cancelAnimationFrame(bootRaf);
         bootRaf = 0;
       }
+      if (fbRaf) {
+        cancelAnimationFrame(fbRaf);
+        fbRaf = 0;
+      }
 
       cleanups.forEach(function (fn) {
         try {
@@ -1284,12 +1404,8 @@
       cleanups.length = 0;
 
       if (gl) {
+        disposeWebGL();
         try {
-          if (texA) gl.deleteTexture(texA);
-          if (texB) gl.deleteTexture(texB);
-          if (texT) gl.deleteTexture(texT);
-          if (glBuf) gl.deleteBuffer(glBuf);
-          if (glProg) gl.deleteProgram(glProg);
           var loseExt = gl.getExtension("WEBGL_lose_context");
           if (loseExt) loseExt.loseContext();
         } catch (_) {}

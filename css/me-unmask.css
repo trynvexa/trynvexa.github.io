@@ -419,6 +419,8 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 }
 
 .pg.p2 .mu-img,
+.pg.p2 .mu-img-open,
+.pg.p2 .mu-fb-rim,
 .pg.p2 .mu-gl {
   position: absolute;
   inset: 0;
@@ -428,8 +430,42 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   pointer-events: none;
 }
 
-.pg.p2 .mu-img {
+.pg.p2 .mu-img,
+.pg.p2 .mu-img-open {
   object-fit: fill;
+}
+
+/* CSS radial unmask fallback (active only when WebGL is unavailable, e.g. file://) */
+.pg.p2 .mu-img-open {
+  opacity: var(--fb-a, 0);
+  -webkit-mask-image: radial-gradient(
+    circle 116px at var(--fb-x, 705px) var(--fb-y, 318px),
+    #000 0%,
+    #000 72%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle 116px at var(--fb-x, 705px) var(--fb-y, 318px),
+    #000 0%,
+    #000 72%,
+    transparent 100%
+  );
+}
+
+.pg.p2 .mu-fb-rim {
+  opacity: calc(var(--fb-a, 0) * 0.92);
+  background: radial-gradient(
+    circle 118px at var(--fb-x, 705px) var(--fb-y, 318px),
+    transparent 64%,
+    rgba(224, 49, 63, 0.72) 76%,
+    rgba(255, 220, 222, 0.92) 82%,
+    rgba(224, 49, 63, 0.65) 89%,
+    transparent 100%
+  );
+  -webkit-mask-image: url("../assets/me/zikri-masked.webp");
+  mask-image: url("../assets/me/zikri-masked.webp");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 
 .pg.p2 .mu-gl {
@@ -441,7 +477,9 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
   opacity: 1;
 }
 
-.pg.p2 .mu-model.gl .mu-img {
+.pg.p2 .mu-model.gl .mu-img,
+.pg.p2 .mu-model.gl .mu-img-open,
+.pg.p2 .mu-model.gl .mu-fb-rim {
   opacity: 0;
   visibility: hidden;
 }
@@ -1295,7 +1333,9 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
    Reduced Motion Override
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .pg.p2 .mu-ld {
+  .pg.p2 .mu-ld,
+  .pg.p2 .mu-img-open,
+  .pg.p2 .mu-fb-rim {
     display: none !important;
   }
 
