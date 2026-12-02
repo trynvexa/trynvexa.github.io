@@ -270,7 +270,7 @@
       '" role="dialog" aria-modal="false" aria-hidden="true">' +
       '<div class="mu-spec-hd">' +
       '<h3 class="mu-spec-title"><i class="mu-spec-dot" aria-hidden="true"></i><span class="mu-spec-name"></span></h3>' +
-      '<button type="button" class="mu-spec-close" aria-label="' +
+      '<button type="button" class="mu-spec-close" tabindex="-1" aria-label="' +
       copy.closeAria +
       '">&times;</button>' +
       "</div>" +
@@ -281,7 +281,7 @@
 
   Z.registerPage(2, function mountMeUnmask(pg, pgb) {
     var root = pgb.querySelector(".me-unmask");
-    if (!root) return function () {};
+    if (!root || (pg && !pg.classList.contains("open"))) return function () {};
 
     var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var alive = true;
@@ -804,6 +804,7 @@
       positionSpec(clientX, clientY);
       specEl.classList.add("on");
       specEl.setAttribute("aria-hidden", "false");
+      if (specClose) specClose.removeAttribute("tabindex");
     }
 
     function closeSpec() {
@@ -811,6 +812,7 @@
       openSpecId = null;
       specEl.classList.remove("on");
       specEl.setAttribute("aria-hidden", "true");
+      if (specClose) specClose.setAttribute("tabindex", "-1");
       return true;
     }
 
@@ -883,8 +885,12 @@
       applyLayout();
     }
 
+    function isPageActive() {
+      return alive && (!pg || pg.classList.contains("open")) && root.isConnected !== false;
+    }
+
     function runOpening(imgA, imgB) {
-      if (openingStarted || !alive) return;
+      if (openingStarted || !isPageActive()) return;
       openingStarted = true;
 
       if (imgA && imgB) {
@@ -977,6 +983,10 @@
         im.onerror = function () {
           done(false);
         };
+        cleanups.push(function () {
+          im.onload = null;
+          im.onerror = null;
+        });
         im.src = src;
         if (im.complete && im.naturalWidth > 0) {
           done(true);
@@ -1223,7 +1233,7 @@
         loadFonts(),
         minWait,
       ]).then(function (results) {
-        if (!alive) return;
+        if (!isPageActive()) return;
         runOpening(results[0], results[1]);
       });
 
