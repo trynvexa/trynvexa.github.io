@@ -69,11 +69,11 @@
     "",
     "  float glow = edge * (1.0 - smoothstep(0.0, 0.2, abs(tr - 0.43)));",
     "  float line = edge * smoothstep(0.405, 0.43, tr) * (1.0 - smoothstep(0.43, 0.455, tr));",
-    "  vec3 red = vec3(0.878, 0.192, 0.247);",
+    "  vec3 silver = vec3(0.92, 0.93, 0.95);",
     "",
-    "  rgb = mix(rgb, red, glow * 0.78);",
-    "  rgb = mix(rgb, vec3(1.0, 0.86, 0.87), line * 0.9);",
-    "  rgb += red * glow * glow * 0.25;",
+    "  rgb = mix(rgb, silver, glow * 0.28);",
+    "  rgb = mix(rgb, vec3(0.98, 0.99, 1.0), line * 0.44);",
+    "  rgb += silver * glow * glow * 0.12;",
     "",
     "  gl_FragColor = vec4(rgb * a, a);",
     "}",
@@ -273,9 +273,8 @@
       '<svg class="mu-conn" aria-hidden="true">' +
       '<line class="mu-conn-line" x1="0" y1="0" x2="0" y2="0"/>' +
       '<circle class="mu-conn-ring" cx="0" cy="0" r="6"/>' +
-      '<circle class="mu-conn-dot" cx="0" cy="0" r="3"/>' +
+      '<circle class="mu-conn-dot" cx="0" cy="0" r="2.8"/>' +
       "</svg>" +
-      '<div class="mu-cursor" aria-hidden="true"></div>' +
       '<aside class="mu-spec" id="muSpec" dir="' +
       copy.dir +
       '" role="dialog" aria-modal="false" aria-hidden="true">' +
@@ -381,7 +380,6 @@
     var connLine = connEl ? connEl.querySelector(".mu-conn-line") : null;
     var connRing = connEl ? connEl.querySelector(".mu-conn-ring") : null;
     var connDot = connEl ? connEl.querySelector(".mu-conn-dot") : null;
-    var cursorEl = root.querySelector(".mu-cursor");
     var specEl = root.querySelector(".mu-spec");
     var specName = specEl ? specEl.querySelector(".mu-spec-name") : null;
     var specList = specEl ? specEl.querySelector(".mu-spec-list") : null;
@@ -839,66 +837,7 @@
       }
     }
 
-    // Minimalist silk reticle cursor (desktop fine pointer only, skipped under reduced motion)
-    var isFinePtr = !!(
-      !RM &&
-      window.matchMedia &&
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches
-    );
-    var curRaf = 0;
-    var curLastTs = 0;
-    var curTX = -100;
-    var curTY = -100;
-    var curX = -100;
-    var curY = -100;
-    var curVisible = false;
     var userInteracted = false;
-
-    if (isFinePtr) {
-      root.classList.add("has-cursor");
-    }
-
-    function stepCursor(ts) {
-      curRaf = 0;
-      if (!alive || !cursorEl || !isFinePtr) return;
-      var dt = Math.min(48, Math.max(4, ts - curLastTs));
-      curLastTs = ts;
-      var ease = 1 - Math.exp(-dt / 42);
-      curX += (curTX - curX) * ease;
-      curY += (curTY - curY) * ease;
-      cursorEl.style.transform =
-        "translate3d(" + curX.toFixed(1) + "px," + curY.toFixed(1) + "px,0)";
-      if (Math.hypot(curTX - curX, curTY - curY) > 0.35) {
-        curRaf = requestAnimationFrame(stepCursor);
-      }
-    }
-
-    function moveCursor(clientX, clientY, isHot, isOverUi) {
-      if (!isFinePtr || !cursorEl) return;
-      curTX = clientX;
-      curTY = clientY;
-      if (!curVisible) {
-        curVisible = true;
-        curX = clientX;
-        curY = clientY;
-        cursorEl.style.transform =
-          "translate3d(" + curX.toFixed(1) + "px," + curY.toFixed(1) + "px,0)";
-        cursorEl.classList.add("on");
-      }
-      cursorEl.classList.toggle("is-hot", !!isHot && !isOverUi);
-      cursorEl.classList.toggle("is-ui", !!isOverUi);
-      if (!curRaf) {
-        curLastTs = performance.now();
-        curRaf = requestAnimationFrame(stepCursor);
-      }
-    }
-
-    function hideCursor() {
-      curVisible = false;
-      if (cursorEl) {
-        cursorEl.classList.remove("on", "is-hot", "is-ui");
-      }
-    }
 
     // Gentle opening auto-unmask breath across visor (teaches interaction effortlessly)
     function runIntroGlimpse() {
@@ -931,10 +870,17 @@
     var specAnchorFx = 720;
     var specAnchorFy = 320;
 
-    function updateConnector(ax, ay, cardX, cardY, cardW, cardH) {
+    function updateConnector(ax, ay, cardX, cardY, cardW, cardH, isBottomSheet) {
       if (!connEl || !connLine || !connRing || !connDot) return;
-      var tx = cardX + cardW * 0.5 < ax ? cardX + cardW : cardX;
-      var ty = Math.max(cardY + 18, Math.min(cardY + cardH - 18, ay));
+      var tx;
+      var ty;
+      if (isBottomSheet) {
+        tx = Math.max(cardX + 20, Math.min(cardX + cardW - 20, ax));
+        ty = cardY;
+      } else {
+        tx = cardX + cardW * 0.5 < ax ? cardX + cardW : cardX;
+        ty = Math.max(cardY + 18, Math.min(cardY + cardH - 18, ay));
+      }
       connLine.setAttribute("x1", Math.round(ax));
       connLine.setAttribute("y1", Math.round(ay));
       connLine.setAttribute("x2", Math.round(tx));
@@ -1012,11 +958,12 @@
       if (!specEl) return;
       var vw = window.innerWidth || 1440;
       var vh = window.innerHeight || 900;
-      var sw = specEl.offsetWidth || 260;
+      var isBottomSheet = vw < 640;
+      var sw = specEl.offsetWidth || (isBottomSheet ? Math.min(400, vw - 24) : 264);
       var sh = specEl.offsetHeight || 165;
       var x;
       var y;
-      if (vw < 640) {
+      if (isBottomSheet) {
         x = Math.round((vw - sw) * 0.5);
         y = Math.round(vh - sh - 16);
       } else {
@@ -1028,7 +975,7 @@
       y = Math.max(12, Math.min(vh - sh - 12, Math.round(y)));
       specEl.style.left = x + "px";
       specEl.style.top = y + "px";
-      updateConnector(anchorX, anchorY, x, y, sw, sh);
+      updateConnector(anchorX, anchorY, x, y, sw, sh, isBottomSheet);
     }
 
     function openSpec(pieceId, clientX, clientY) {
@@ -1321,12 +1268,11 @@
         userInteracted = true;
         if (overUi) {
           hideTip();
-          moveCursor(e.clientX, e.clientY, false, true);
         } else {
           var hit = D.hitTest(f.x, f.y);
-          moveCursor(e.clientX, e.clientY, !!hit, false);
           if (hit && !openSpecId) showTip(hit, e.clientX, e.clientY);
           else hideTip();
+          root.classList.toggle("is-hover-piece", !!hit);
         }
       } else if (downInfo) {
         userInteracted = true;
@@ -1370,7 +1316,6 @@
     bind(root, "pointerleave", function () {
       prevTrail = null;
       hideTip();
-      hideCursor();
       setParallaxTarget(0, 0);
     });
 
@@ -1554,10 +1499,6 @@
       if (fbRaf) {
         cancelAnimationFrame(fbRaf);
         fbRaf = 0;
-      }
-      if (curRaf) {
-        cancelAnimationFrame(curRaf);
-        curRaf = 0;
       }
 
       cleanups.forEach(function (fn) {

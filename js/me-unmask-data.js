@@ -116,11 +116,19 @@
     var tagx = 0;
 
     if (tier === "L") {
-      s = W / 1440;
-      fx = 0;
-      fy = ar > 1.6 ? 0 : H - 900 * s;
+      if (ar > 1.85) {
+        s = Math.min(W / 1440, (H / 900) * 1.15);
+        fx = (W - 1440 * s) * 0.5;
+        fy = 0;
+        clx = -fx / s;
+        crx = (W - fx) / s - 1440;
+      } else {
+        s = W / 1440;
+        fx = 0;
+        fy = ar > 1.6 ? 0 : H - 900 * s;
+      }
       k = Math.min(W / 1440, H / 900);
-      showTags = true;
+      showTags = W >= 960;
     } else if (tier === "S") {
       s = H / 900;
       fx = 0.64 * W - 700 * s;
@@ -146,7 +154,7 @@
       k = Math.min(1, W / 900);
       var cH = cardH > 0 ? cardH : 136;
       var hH = hintH > 0 ? hintH : 66;
-      var stackBottom = 64 + cH + 10 + hH + 12;
+      var stackBottom = W >= 600 ? 68 + Math.max(cH, hH) + 14 : 64 + cH + 10 + hH + 12;
       var remainH = Math.max(220, H - stackBottom);
       s = Math.min(W / 420, remainH / 835, (W / 900) * 1.9);
       s = Math.max(0.28, s);
