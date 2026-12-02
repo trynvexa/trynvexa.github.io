@@ -148,7 +148,7 @@
       var hH = hintH > 0 ? hintH : 66;
       var stackBottom = 64 + cH + 10 + hH + 12;
       var remainH = Math.max(220, H - stackBottom);
-      s = Math.min(W / 420, remainH / 780, (W / 900) * 1.9);
+      s = Math.min(W / 420, remainH / 835, (W / 900) * 1.9);
       s = Math.max(0.28, s);
       fx = W * 0.5 - 705 * s;
       fy = H - 900 * s;

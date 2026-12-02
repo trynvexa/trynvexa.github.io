@@ -351,9 +351,9 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 /* g1: lower horizontal strip over Z, fading softly to the right */
 .pg.p2 .mu-g1 {
   left: 0.02em;
-  top: 0.626em;
+  top: 0.545em;
   width: 0.94em;
-  height: 0.255em;
+  height: 0.24em;
   border: 1px solid rgba(255, 255, 255, 0.78);
   border-right: 0;
   -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
@@ -363,12 +363,12 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 /* g2: chamfered frosted glass over RI with 1px white bevel & right diagonal hatch */
 .pg.p2 .mu-g2 {
   left: 2.66em;
-  top: 0.568em;
+  top: 0.54em;
   width: 0.86em;
-  height: 0.49em;
+  height: 0.45em;
   clip-path: polygon(0.11em 0, 100% 0, 100% 100%, 0 100%, 0 0.11em);
-  border-right: 1px solid rgba(255, 255, 255, 0.75);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+  border-right: 1px solid rgba(255, 255, 255, 0.78);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.78);
 }
 
 .pg.p2 .mu-g2-edge {
@@ -382,9 +382,9 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
 .pg.p2 .mu-g2-hatch {
   position: absolute;
   right: 0.045em;
-  top: 0.04em;
+  top: 0.038em;
   width: 0.028em;
-  height: 0.41em;
+  height: 0.375em;
   background: repeating-linear-gradient(
     -45deg,
     rgba(255, 255, 255, 0.95) 0 2px,
@@ -700,9 +700,32 @@ html[data-rtl="1"] .pg.p2 .me-unmask {
     0 100%,
     0 14px
   );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   pointer-events: auto;
   translate: var(--px-hud) var(--py-hud);
   will-change: translate, transform, opacity;
+}
+
+.pg.p2 .mu-card::before,
+.pg.p2 .mu-card::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.pg.p2 .mu-card::before {
+  top: 6px;
+  left: -4px;
+  transform: rotate(-45deg);
+}
+
+.pg.p2 .mu-card::after {
+  bottom: 6px;
+  right: -4px;
+  transform: rotate(-45deg);
 }
 
 .pg.p2 .mu-card[dir="rtl"] {

@@ -162,7 +162,7 @@
       '<div class="mu-glass mu-g1 mu-rv" data-rv="g1"></div>' +
       '<div class="mu-glass mu-g2 mu-rv" data-rv="g2">' +
       '<svg class="mu-g2-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      '<polyline points="0,100 0,22 13,0 100,0" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>' +
+      '<polyline points="0.5,100 0.5,24.4 12.8,0.5 100,0.5" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>' +
       "</svg>" +
       '<span class="mu-g2-hatch" aria-hidden="true"></span>' +
       "</div>" +
@@ -985,16 +985,25 @@
     }
 
     function loadFonts() {
-      if (!document.fonts) return Promise.resolve();
-      var loads = [];
-      if (typeof document.fonts.load === "function") {
-        loads.push(document.fonts.load('400 48px "Silkscreen"').catch(function () {}));
-        loads.push(document.fonts.load('900 125% 120px "Archivo"').catch(function () {}));
-        loads.push(document.fonts.load('600 32px "Sora"').catch(function () {}));
-        loads.push(document.fonts.load('700 12px "JetBrains Mono"').catch(function () {}));
+      if (!document.fonts || typeof document.fonts.load !== "function") {
+        return Promise.resolve();
       }
-      if (document.fonts.ready) loads.push(document.fonts.ready.catch(function () {}));
-      return Promise.all(loads);
+      var loads = [];
+      var specs = [
+        '400 48px "Silkscreen"',
+        '900 expanded 120px "Archivo"',
+        '600 32px "Sora"',
+        '700 12px "JetBrains Mono"',
+      ];
+      for (var i = 0; i < specs.length; i++) {
+        try {
+          loads.push(document.fonts.load(specs[i]).catch(function () {}));
+        } catch (_) {}
+      }
+      var cap = new Promise(function (res) {
+        later(res, 900);
+      });
+      return Promise.race([Promise.all(loads), cap]);
     }
 
     /* ======================================================================
